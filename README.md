@@ -7,7 +7,10 @@ The masthead is set in the serif manner of an Indian national newspaper.
 
 * `index.html` — the front page. Articles follow one below the other,
   beginning with the first article directly under the masthead. There is
-  no contents list.
+  no contents list. Each article on the front page shows its photograph
+  first, its headline directly below the photograph — the headline is a
+  link to the article's own page — and its Hindi summary directly below
+  the headline.
 * `articles/` — one standalone page per article, in exactly the same
   format: headline, standfirst, byline, photograph with caption, a detailed
   summary in Hindi followed immediately by a detailed summary paragraph in
@@ -39,13 +42,14 @@ NaiDunia's, and ETV Bharat has no public Chhattisgarh feed.
 
 ## Method
 
-Headlines published in the twelve hours to 31 December 2026, 11:04 UTC were
+Headlines published in the twelve hours to 31 December 2026, 11:55 UTC were
 collected from the seven feeds above. Headlines reporting the same story
-were matched across outlets by subject, place and actors, and stories
-carried by more outlets appear earlier in the edition. Fifty articles are
-published. Full reports were read for each article — primarily the Dainik
-Bhaskar and Haribhoomi reports reached through the feeds above — and
-enriched, where they added verified detail, with News18 Hindi, Live
-Hindustan, Lalluram, NaiDunia, Patrika, IBC24 and national reporting.
-Every article carries one photograph from its source report and prints
-its own source list with direct links in the footer.
+were matched across outlets by subject, place and actors. Fifty articles
+are published, one below the other on the front page. Full reports were
+read for each article — primarily the Dainik Bhaskar and Haribhoomi
+reports reached through the feeds above — and enriched, where they added
+verified detail, with News18 Hindi, Live Hindustan, Lalluram, NaiDunia,
+Patrika, IBC24 and national reporting. Every article carries one
+photograph from its source report. On each article page — the homepage
+carries no source list — the footer prints its source list with direct
+links to the original reports.
