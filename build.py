@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Builds the Sudhi Chhattisgarh news site from data.json.
+"""Builds the CG Sudhi Chhattisgarh news site from data.json.
 
-Every article page is generated from the same template so that the format is
-identical across all 20 stories: header, breadcrumb, headline, standfirst,
-byline, hero image with caption, key-facts box, sectioned body, coverage note,
-and a sources footer with hyperlinks to the original reports.
+The front page places every article one below the other, beginning with
+the first article directly under the masthead. Each article is also
+published as its own page under articles/, in exactly the same format:
+headline, standfirst, byline, hero image with caption, a Hindi summary
+followed by an English summary paragraph, a key-facts box, sectioned
+body, and a sources footer with hyperlinks to the original reports.
+
+Running the build clears the articles folder first, so pages from an
+earlier edition do not remain published.
 """
 import html
 import json
 import os
 import re
-from datetime import datetime, timezone
+from glob import glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://shrknt2580.github.io/sudhi/"
-EDIT_DATE = "31 December 2026, 16:30 UTC"
+EDIT_DATE = "31 December 2026, 11:04 UTC (16:34 IST)"
+EDITION_LINE = "Raipur &middot; Thursday, 31 December 2026"
 
 with open(os.path.join(ROOT, "data.json"), encoding="utf-8") as fh:
     STORIES = json.load(fh)
@@ -30,11 +36,7 @@ def attr(text):
     return esc(text).replace('"', "&quot;")
 
 
-def slug_for(story):
-    return f"{story['rank']:02d}-{story['slug']}"
-
-
-def page_head(title, description, canonical):
+def page_head(title, description, canonical, css_href):
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -43,18 +45,14 @@ def page_head(title, description, canonical):
 <title>{esc(title)}</title>
 <meta name="description" content="{attr(description)}">
 <link rel="canonical" href="{attr(canonical)}">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="{css_href}">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <div class="brand"><a href="../index.html">SUDHI</a></div>
-    <div class="tag">Chhattisgarh news, in English &mdash; compiled from the state&rsquo;s leading Hindi newsrooms</div>
-    <nav class="top">
-      <a href="../index.html">Top 20 stories</a>
-      <a href="../index.html#method">How we ranked</a>
-      <a href="../index.html#feeds">Feeds used</a>
-    </nav>
+    <div class="edition-line"><span>{EDITION_LINE}</span><span>Chhattisgarh Edition</span></div>
+    <div class="brand"><a href="{'../index.html' if css_href.startswith('..') else 'index.html'}">CG Sudhi</a></div>
+    <div class="tag">Chhattisgarh news &mdash; compiled from the state&rsquo;s leading Hindi newsrooms</div>
   </div>
 </header>
 <main class="wrap">
@@ -65,8 +63,9 @@ def page_foot():
     return f"""</main>
 <footer class="site">
   <div class="wrap">
-    <p><strong>Sudhi</strong> &mdash; an English-language digest of Chhattisgarh news. Summaries are prepared from the
-    reporting of the outlets listed in each article; follow the links to read the original Hindi reports in full.</p>
+    <p><strong>CG Sudhi</strong> &mdash; a digest of Chhattisgarh news. Each article begins with a summary in Hindi,
+    followed by a summary in English. Summaries are prepared from the reporting of the outlets listed in
+    each article; follow the links there to read the original Hindi reports in full.</p>
     <p>Compiled {EDIT_DATE}. Published on <a href="{SITE}">{SITE}</a>.</p>
   </div>
 </footer>
@@ -94,167 +93,91 @@ def render_body(blocks):
     return "\n".join(out)
 
 
-def render_article(story, total):
-    slug = slug_for(story)
-    canonical = f"{SITE}articles/{slug}.html"
-    deeper = ""
-    if story["rank"] < total:
-        nxt = STORIES[story["rank"]]
-        deeper = (
-            f'<p class="note">Next in the ranking: '
-            f'<a href="{slug_for(nxt)}.html">#{nxt["rank"]} {esc(nxt["title"])}</a></p>'
-        )
-    prev = ""
-    if story["rank"] > 1:
-        prv = STORIES[story["rank"] - 2]
-        prev = (
-            f'<p class="note">Previous: '
-            f'<a href="{slug_for(prv)}.html">#{prv["rank"]} {esc(prv["title"])}</a></p>'
-        )
-
+def render_article_block(story):
     sources = "\n".join(
         f'<li><a href="{attr(s["url"])}" rel="nofollow noopener">{esc(s["name"])}</a></li>'
         for s in story["sources"]
     )
-
-    return page_head(
-        f"{story['title']} - Sudhi",
-        story["dek"],
-        canonical,
-    ) + f"""<p class="breadcrumb"><a href="../index.html">Home</a> &rsaquo; <a href="../index.html#stories">Chhattisgarh</a> &rsaquo; Story #{story['rank']}</p>
-<article>
-  <p class="breadcrumb" style="margin:0 0 4px">Coverage rank #{story['rank']} of {total}</p>
+    return f"""<article class="front-article" id="{attr(story['slug'])}">
   <h1 class="headline">{esc(story['title'])}</h1>
   <p class="dek">{esc(story['dek'])}</p>
   <div class="byline">
-    <strong>Sudhi newsdesk</strong> &nbsp;|&nbsp; Published {esc(story['published'])} &nbsp;|&nbsp;
+    <strong>CG Sudhi newsdesk</strong> &nbsp;|&nbsp; Published {esc(story['published'])} &nbsp;|&nbsp;
     Translated and summarised from Hindi-language reporting
   </div>
   <figure class="hero">
-    <img src="{attr(story['image'])}" alt="{attr(story['title'])}" loading="eager">
+    <img src="{attr(story['image'])}" alt="{attr(story['title'])}" loading="lazy">
     <figcaption>{esc(story['caption'])}</figcaption>
   </figure>
+  <p class="summary-label" lang="hi">सारांश</p>
+  <p class="summary-hi" lang="hi">{esc(story['hindi_summary'])}</p>
+  <p class="summary-label">Summary</p>
+  <p class="summary-en">{esc(story['english_summary'])}</p>
   {render_body(story['body'])}
-  <div class="coverage">
-    <strong>Coverage:</strong> {esc(story['coverage'])}<br>
-    <strong>Ranked #{story['rank']} of {total}:</strong> these are the Chhattisgarh feeds that carried this story inside the
-    twelve-hour window to 31 December 2026, 10:44 UTC. The more feeds a headline appeared in, the higher it sits on
-    the <a href="../index.html#method">coverage chart</a>.
-  </div>
   <section class="sources">
     <h2>Sources</h2>
     <ul>
 {sources}
     </ul>
   </section>
-  <div style="margin-top:22px">
-    {prev}
-    {deeper}
-  </div>
-</article>
-""" + page_foot()
+</article>"""
 
 
-FEEDS = [
-    ("Dainik Bhaskar &mdash; Chhattisgarh", "https://www.bhaskar.com/rss-v1--category-1741.xml",
-     "National Chhattisgarh feed; last build 31 Dec 2026, 10:44 UTC"),
-    ("News18 Hindi &mdash; Chhattisgarh", "https://hindi.news18.com/commonfeeds/v1/hin/rss/chhattisgarh/chhattisgarh.xml",
-     "State-wide feed; last build 31 Dec 2026, 16:18 IST"),
-    ("Lalluram &mdash; Chhattisgarh", "https://lalluram.com/chhattisgarh-news/feed/",
-     "Chhattisgarh-only WordPress feed"),
-    ("Live Hindustan &mdash; Chhattisgarh / Raipur", "https://api.livehindustan.com/feeds/rss/chhattisgarh/raipur/rssfeed.xml",
-     "State capital and Chhattisgarh feed"),
-    ("Haribhoomi &mdash; छत्तीसगढ़ (section feed)", "https://www.haribhoomi.com/state-local/chhattishgarh/news",
-     "No public RSS endpoint found; the Chhattisgarh section page is used as the feed"),
-]
+def render_article_page(story, index):
+    slug = story["slug"]
+    canonical = f"{SITE}articles/{slug}.html"
+    nav = []
+    if index > 0:
+        prv = STORIES[index - 1]
+        nav.append(
+            f'<p class="note">Previous article: '
+            f'<a href="{prv["slug"]}.html">{esc(prv["title"])}</a></p>'
+        )
+    if index < len(STORIES) - 1:
+        nxt = STORIES[index + 1]
+        nav.append(
+            f'<p class="note">Next article: '
+            f'<a href="{nxt["slug"]}.html">{esc(nxt["title"])}</a></p>'
+        )
+    nav_html = ""
+    if nav:
+        nav_html = '<div style="margin-top:22px">\n    ' + "\n    ".join(nav) + "\n  </div>"
+    return page_head(
+        f"{story['title']} - CG Sudhi",
+        story["dek"],
+        canonical,
+        "../style.css",
+    ) + render_article_block(story) + "\n" + nav_html + "\n" + page_foot()
 
 
 def render_index():
-    items = "\n".join(
-        f"""      <li>
-        <div class="rank-num">{s['rank']}</div>
-        <div>
-          <h3><a href="articles/{slug_for(s)}.html">{esc(s['title'])}</a></h3>
-          <p style="margin:0 0 4px">{esc(s['dek'])}</p>
-          <div class="rank-meta">{esc(s['coverage'])}</div>
-        </div>
-      </li>"""
-        for s in STORIES
-    )
-    feed_rows = "\n".join(
-        f'      <tr><td>{name}</td><td><a href="{attr(url)}">{esc(url)}</a></td><td>{note}</td></tr>'
-        for name, url, note in FEEDS
-    )
-    canonical = SITE
+    articles = "\n".join(render_article_block(story) for story in STORIES)
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sudhi &mdash; Chhattisgarh News in English: Top 20 Stories</title>
-<meta name="description" content="The 20 most widely covered Chhattisgarh news stories from the twelve hours to 31 December 2026, ranked by how many state outlets carried them.">
-<link rel="canonical" href="{canonical}">
+<title>CG Sudhi &mdash; Chhattisgarh News</title>
+<meta name="description" content="CG Sudhi: Chhattisgarh news of 31 December 2026. Each article opens with a detailed summary in Hindi, followed by a detailed summary in English, with a photograph and source links in the footer of every article.">
+<link rel="canonical" href="{SITE}">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
   <div class="wrap">
-    <div class="brand"><a href="index.html">SUDHI</a></div>
-    <div class="tag">Chhattisgarh news, in English &mdash; compiled from the state&rsquo;s leading Hindi newsrooms</div>
-    <nav class="top">
-      <a href="#stories">Top 20 stories</a>
-      <a href="#method">How we ranked</a>
-      <a href="#feeds">Feeds used</a>
-    </nav>
+    <div class="edition-line"><span>{EDITION_LINE}</span><span>Chhattisgarh Edition</span></div>
+    <div class="brand"><a href="index.html">CG Sudhi</a></div>
+    <div class="tag">Chhattisgarh news &mdash; compiled from the state&rsquo;s leading Hindi newsrooms</div>
   </div>
 </header>
 <main class="wrap">
-  <p class="breadcrumb">Chhattisgarh &middot; Edition of 31 December 2026</p>
-  <h1 class="headline">Chhattisgarh&rsquo;s most-covered stories of the day</h1>
-  <p class="dek">Twenty stories, ranked by confluence: the more Chhattisgarh newsrooms ran a headline in the
-  twelve hours to 10:44 UTC on 31 December 2026, the higher it appears. Each entry is published as a full
-  article in English with the original source links in its footer.</p>
-  <div class="byline"><strong>Sudhi newsdesk</strong> &nbsp;|&nbsp; Compiled {EDIT_DATE} &nbsp;|&nbsp;
-  20 articles from 5 Chhattisgarh feeds plus corroborating national outlets</div>
-
-  <section id="stories">
-    <h2>Ranked by coverage</h2>
-    <ul class="rank-list">
-{items}
-    </ul>
-  </section>
-
-  <section id="method">
-    <h2>How the ranking was built</h2>
-    <p>Headlines published in the twelve hours to 31 December 2026, 10:44 UTC were collected from five
-    Chhattisgarh-only feeds. Each headline was matched across outlets by subject, place and actors, and the
-    number of independent newsrooms carrying the story became its coverage score. Where two outlets carried
-    different developments of the same running story &mdash; the Assembly vandalism arrests, for example &mdash;
-    they were grouped as one event. Ties were broken by the recency and specificity of the reporting.</p>
-    <p>Full reports were then read for the top twenty: primarily the Dainik Bhaskar and Haribhoomi articles,
-    supplemented with News18 Hindi, Live Hindustan, Lalluram and Patrika copy, and with national reporting
-    from The Hindu, The Indian Express, PTI, The Times of India and Navbharat Times where it added verified
-    detail. Every article prints its own source list with direct links.</p>
-  </section>
-
-  <section id="feeds">
-    <h2>The five Chhattisgarh feeds</h2>
-    <table class="feeds">
-      <thead><tr><th>Outlet</th><th>Feed</th><th>Notes</th></tr></thead>
-      <tbody>
-{feed_rows}
-      </tbody>
-    </table>
-    <p class="note">Jagran, ETV Bharat and Patrika were checked as well. Jagran publishes no
-    Chhattisgarh-specific RSS endpoint, ETV Bharat&rsquo;s Chhattisgarh coverage has no public feed, and Patrika&rsquo;s
-    former RSS endpoints are retired, so those three were read through their Chhattisgarh section pages and used
-    as corroborating sources.</p>
-  </section>
+{articles}
 </main>
 <footer class="site">
   <div class="wrap">
-    <p><strong>Sudhi</strong> &mdash; an English-language digest of Chhattisgarh news. Summaries are prepared from the
-    reporting of the outlets credited in each article; follow the links to read the original Hindi reports in full.</p>
+    <p><strong>CG Sudhi</strong> &mdash; a digest of Chhattisgarh news. Each article begins with a summary in Hindi,
+    followed by a summary in English. Summaries are prepared from the reporting of the outlets listed in
+    each article; follow the links there to read the original Hindi reports in full.</p>
     <p>Compiled {EDIT_DATE}. Published on <a href="{SITE}">{SITE}</a>.</p>
   </div>
 </footer>
@@ -264,11 +187,15 @@ def render_index():
 
 
 def main():
-    os.makedirs(os.path.join(ROOT, "articles"), exist_ok=True)
-    for story in STORIES:
-        path = os.path.join(ROOT, "articles", slug_for(story) + ".html")
+    articles_dir = os.path.join(ROOT, "articles")
+    os.makedirs(articles_dir, exist_ok=True)
+    # Clear pages from earlier editions so stale articles are not published.
+    for path in glob(os.path.join(articles_dir, "*.html")):
+        os.remove(path)
+    for index, story in enumerate(STORIES):
+        path = os.path.join(articles_dir, story["slug"] + ".html")
         with open(path, "w", encoding="utf-8") as fh:
-            fh.write(render_article(story, len(STORIES)))
+            fh.write(render_article_page(story, index))
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(render_index())
     print(f"wrote {len(STORIES)} articles + index.html")
