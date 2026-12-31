@@ -2,11 +2,16 @@
 """Builds the CG Sudhi Chhattisgarh news site from data.json.
 
 The front page places every article one below the other, beginning with
-the first article directly under the masthead. Each article is also
-published as its own page under articles/, in exactly the same format:
-headline, standfirst, byline, hero image with caption, a Hindi summary
-followed by an English summary paragraph, a key-facts box, sectioned
-body, and a sources footer with hyperlinks to the original reports.
+the first article directly under the masthead. On the homepage each
+article shows its photograph first, the headline directly below the
+photograph, and the Hindi summary directly below the headline; the
+headline links to the article's own page.
+
+Each article page, under articles/, keeps exactly the same format as
+the previous articles: headline, standfirst, byline, hero image with
+caption, a Hindi summary followed by an English summary paragraph, a
+key-facts box, sectioned body, and a sources footer with hyperlinks to
+the original reports. The homepage carries no sources footer.
 
 Running the build clears the articles folder first, so pages from an
 earlier edition do not remain published.
@@ -19,7 +24,7 @@ from glob import glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://shrknt2580.github.io/sudhi/"
-EDIT_DATE = "31 December 2026, 11:04 UTC (16:34 IST)"
+EDIT_DATE = "31 December 2026, 11:55 UTC (17:25 IST)"
 EDITION_LINE = "Raipur &middot; Thursday, 31 December 2026"
 
 with open(os.path.join(ROOT, "data.json"), encoding="utf-8") as fh:
@@ -123,6 +128,19 @@ def render_article_block(story):
 </article>"""
 
 
+def render_front_block(story):
+    """Homepage item: photograph, clickable headline below it, Hindi
+    summary directly below the headline. One article below the other."""
+    slug = story["slug"]
+    return f"""<article class="front-article front-item" id="{attr(slug)}">
+  <figure class="hero">
+    <img src="{attr(story['image'])}" alt="{attr(story['title'])}" loading="lazy">
+  </figure>
+  <h2 class="headline"><a href="articles/{attr(slug)}.html">{esc(story['title'])}</a></h2>
+  <p class="summary-hi" lang="hi">{esc(story['hindi_summary'])}</p>
+</article>"""
+
+
 def render_article_page(story, index):
     slug = story["slug"]
     canonical = f"{SITE}articles/{slug}.html"
@@ -151,14 +169,14 @@ def render_article_page(story, index):
 
 
 def render_index():
-    articles = "\n".join(render_article_block(story) for story in STORIES)
+    articles = "\n".join(render_front_block(story) for story in STORIES)
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CG Sudhi &mdash; Chhattisgarh News</title>
-<meta name="description" content="CG Sudhi: Chhattisgarh news of 31 December 2026. Each article opens with a detailed summary in Hindi, followed by a detailed summary in English, with a photograph and source links in the footer of every article.">
+<meta name="description" content="CG Sudhi: Chhattisgarh news of 31 December 2026. On the front page each article shows its photograph, its headline and a detailed summary in Hindi; the headline leads to the full article with a summary in English, key facts and sources.">
 <link rel="canonical" href="{SITE}">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -175,9 +193,8 @@ def render_index():
 </main>
 <footer class="site">
   <div class="wrap">
-    <p><strong>CG Sudhi</strong> &mdash; a digest of Chhattisgarh news. Each article begins with a summary in Hindi,
-    followed by a summary in English. Summaries are prepared from the reporting of the outlets listed in
-    each article; follow the links there to read the original Hindi reports in full.</p>
+    <p><strong>CG Sudhi</strong> &mdash; a digest of Chhattisgarh news. Each headline above leads to its full
+    article, with a summary in English, key facts and other details following the Hindi summary.</p>
     <p>Compiled {EDIT_DATE}. Published on <a href="{SITE}">{SITE}</a>.</p>
   </div>
 </footer>
