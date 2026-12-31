@@ -1,21 +1,27 @@
-# sudhi — news from cg
+# CG Sudhi — news from Chhattisgarh
 
-An English-language digest of Chhattisgarh news, published at
-<https://shrknt2580.github.io/sudhi/>.
+A digest of Chhattisgarh news, published at <https://shrknt2580.github.io/sudhi/>.
+The masthead is set in the serif manner of an Indian national newspaper.
 
 ## What is here
 
-* `index.html` — the front page: the top 20 Chhattisgarh stories of the day, ranked by how many
-  state newsrooms carried each one. Also documents the methodology and the five feeds used.
-* `articles/` — one standalone page per ranked story, in English, with a photograph from the
-  source report and a footer listing every source with a direct hyperlink.
-* `style.css` — the single shared stylesheet, so every article page has exactly the same format.
-* `data.json` — the story data (headline, standfirst, image, body blocks, sources) that the pages
-  are built from.
-* `build.py` — regenerates `index.html` and every page in `articles/` from `data.json`:
-  `python3 build.py`.
+* `index.html` — the front page. Articles follow one below the other,
+  beginning with the first article directly under the masthead. There is
+  no contents list.
+* `articles/` — one standalone page per article, in exactly the same
+  format: headline, standfirst, byline, photograph with caption, a detailed
+  summary in Hindi followed immediately by a detailed summary paragraph in
+  English, a key-facts box, the sectioned body, and a sources footer with a
+  hyperlink to every original report.
+* `style.css` — the single shared stylesheet, so every article page has
+  exactly the same format.
+* `data.json` — the story data (headline, standfirst, image, Hindi and
+  English summaries, body blocks, sources) that the pages are built from.
+* `build.py` — regenerates `index.html` and every page in `articles/` from
+  `data.json`: `python3 build.py`. The build clears `articles/` first, so
+  article pages from an earlier edition are removed from publication.
 
-## The five Chhattisgarh feeds
+## The seven Chhattisgarh feeds
 
 | Outlet | Feed |
 | --- | --- |
@@ -23,16 +29,23 @@ An English-language digest of Chhattisgarh news, published at
 | News18 Hindi (Chhattisgarh) | `https://hindi.news18.com/commonfeeds/v1/hin/rss/chhattisgarh/chhattisgarh.xml` |
 | Lalluram (Chhattisgarh) | `https://lalluram.com/chhattisgarh-news/feed/` |
 | Live Hindustan (Chhattisgarh / Raipur) | `https://api.livehindustan.com/feeds/rss/chhattisgarh/raipur/rssfeed.xml` |
-| Haribhoomi (छत्तीसगढ़) | `https://www.haribhoomi.com/state-local/chhattishgarh/news` (section page; no public RSS) |
+| Haribhoomi (छत्तीसगढ़) | `https://www.haribhoomi.com/state-local/chhattishgarh/news` (section page; no public RSS endpoint was found, so the Chhattisgarh section page is used as the feed) |
+| NaiDunia — Jagran (Chhattisgarh / Raipur) | `http://rss.jagran.com/naidunia/chhattisgarh/raipur.xml` |
+| IBC24 (Chhattisgarh) | `https://www.ibc24.in/chhattisgarh/feed/` |
 
-Jagran publishes no Chhattisgarh-specific RSS endpoint, ETV Bharat has no public Chhattisgarh feed,
-and Patrika's former RSS endpoints are retired — all three were read through their Chhattisgarh
-section pages and used as corroborating sources.
+Patrika's Chhattisgarh desk was also read as a corroborating source.
+Jagran publishes no separate Chhattisgarh-specific RSS endpoint beyond
+NaiDunia's, and ETV Bharat has no public Chhattisgarh feed.
 
 ## Method
 
-Headlines published in the twelve hours to 31 December 2026, 10:44 UTC were collected from the
-feeds above, matched across outlets by subject, place and actors, and ranked by the number of
-independent newsrooms carrying them. The top twenty were then read in full — primarily the Dainik
-Bhaskar and Haribhoomi reports — and enriched with reporting from News18 Hindi, Live Hindustan,
-Lalluram, Patrika, The Hindu, The Indian Express, PTI, The Times of India and Navbharat Times.
+Headlines published in the twelve hours to 31 December 2026, 11:04 UTC were
+collected from the seven feeds above. Headlines reporting the same story
+were matched across outlets by subject, place and actors, and stories
+carried by more outlets appear earlier in the edition. Fifty articles are
+published. Full reports were read for each article — primarily the Dainik
+Bhaskar and Haribhoomi reports reached through the feeds above — and
+enriched, where they added verified detail, with News18 Hindi, Live
+Hindustan, Lalluram, NaiDunia, Patrika, IBC24 and national reporting.
+Every article carries one photograph from its source report and prints
+its own source list with direct links in the footer.
