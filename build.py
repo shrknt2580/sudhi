@@ -10,6 +10,33 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ARTICLES = os.path.join(ROOT, "articles")
 DATA = os.path.join(ROOT, "data.json")
+CNAME_FILE = os.path.join(ROOT, "CNAME")
+
+
+def read_domain():
+    """Custom domain from the CNAME file (GoDaddy → GitHub Pages), or ''.
+
+    The CNAME file is committed to the repo root by Arena once the owner
+    confirms their exact domain; see GODADDY-SETUP.md. It is never deleted
+    by a rebuild. While it is absent (github.io hosting) pages build
+    without a canonical link, exactly as before.
+    """
+    if not os.path.isfile(CNAME_FILE):
+        return ""
+    with open(CNAME_FILE, encoding="utf-8") as fh:
+        domain = fh.read().strip().lower()
+    domain = re.sub(r"^https?://", "", domain).strip("/")
+    return domain if re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", domain) else ""
+
+
+DOMAIN = read_domain()
+
+
+def canonical(path):
+    """<link rel="canonical"> for path ('/' or 'articles/<slug>.html')."""
+    if not DOMAIN:
+        return ""
+    return f'<link rel="canonical" href="https://{esc(DOMAIN)}/{path.lstrip("/")}">\n'
 
 ADSENSE = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9601105700237629"
      crossorigin="anonymous"></script>
@@ -72,14 +99,14 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-{adsense}
+{canonical}{adsense}
 <link rel="stylesheet" href="{css}">
 </head>
 <body>
 """
 
 # Homepage: masthead and a serially numbered plain-text list of clickable headlines.
-html_parts = [HEAD.format(title="CG Sudhi", adsense=ADSENSE, css="style.css")]
+html_parts = [HEAD.format(title="CG Sudhi", canonical=canonical(""), adsense=ADSENSE, css="style.css")]
 html_parts.append('<header class="masthead"><h1>CG Sudhi</h1></header>\n<main class="front-page">\n<ol class="headlines">')
 for story in stories:
     href = "articles/" + story["slug"] + ".html"
@@ -98,7 +125,12 @@ for story in stories:
         for src in story["sources"]
     )
     body = render_blocks(story["body"])
-    page = HEAD.format(title=esc(story["title"]) + " — CG Sudhi", adsense=ADSENSE, css="../style.css")
+    page = HEAD.format(
+        title=esc(story["title"]) + " — CG Sudhi",
+        canonical=canonical("articles/" + story["slug"] + ".html"),
+        adsense=ADSENSE,
+        css="../style.css",
+    )
     page += f"""<header class="masthead"><h1>CG Sudhi</h1></header>
 <main class="story">
 <h2{lang_attr(story["title"])}>{esc(story["title"])}</h2>
@@ -126,3 +158,7 @@ for story in stories:
         fh.write(page)
 
 print(f"Built index.html and {len(stories)} article pages.")
+if DOMAIN:
+    print(f"Custom domain (CNAME): {DOMAIN}")
+else:
+    print("No CNAME file: building for shrknt2580.github.io/sudhi/ (see GODADDY-SETUP.md).")
