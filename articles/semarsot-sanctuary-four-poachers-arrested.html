@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Poachers Arrested in Semarsot Sanctuary With Bows, Snares and Axes — CG Sudhi</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="masthead"><h1><a href="../index.html">CG Sudhi</a></h1></header>
+<main class="story">
+<h2 lang="en">Four Poachers Arrested in Semarsot Sanctuary With Bows, Snares and Axes</h2>
+<section class="summary" aria-label="Hindi summary">
+<h3 lang="hi" class="hi">हिंदी सारांश</h3>
+<p lang="hi" class="hi">बलरामपुर के सेमरसोत अभयारण्य में अवैध शिकार की तैयारी कर रहे चार आरोपियों को वन विभाग ने गिरफ्तार कर जेल भेज दिया है। मुख्य वनसंरक्षक (वन्यप्राणी) सरगुजा प्रणय मिश्रा और उप निदेशक, एलिफेंट रिजर्व सरगुजा अंबिकापुर सौरभ सिंह ठाकुर के निर्देश पर बुधवार सुबह करीब 5:30 बजे अभयारण्य में एंटी-स्नेयर अभियान शुरू हुआ। अधीक्षक बीएस भगत और गेम रेंजर जगतराम मरावी के नेतृत्व में कक्ष क्रमांक 495, 496 और 497 में 10.5 किलोमीटर पैदल गश्त के दौरान कक्ष 495 के जंगल में चार संदिग्ध मिले। तलाशी में धनुष-तीर, लोहे और रस्सी के फंदे, गुलेल, कुल्हाड़ी, माचिस, खाना बनाने के बर्तन और प्लास्टिक की बोरियां बरामद हुईं। गिरफ्तार आरोपी कण्डा गांव, थाना पस्ता के धरमसाय (48), बुधेश्वर (40), पण्डरा (47) और शीतल (42) हैं। इनके खिलाफ वन्यजीव (संरक्षण) अधिनियम, 1972 के तहत वन अपराध प्रकरण 23735/08 दर्ज किया गया है और न्यायालय में पेश करने के बाद न्यायिक रिमांड पर जेल भेज दिया गया है।</p>
+</section>
+<section class="summary" aria-label="English summary">
+<h3 lang="en">English Summary</h3>
+<p lang="en">Forest officials in Balrampur arrested four men who were allegedly preparing to poach wildlife inside the Semarsot Wildlife Sanctuary and produced them in court, from where they were sent to judicial remand. The dawn anti-snare patrol began around 5:30 am on Wednesday under instructions from Principal Chief Conservator of Forests (Wildlife) Surguja Pranay Mishra and Deputy Director of the Surguja Elephant Reserve, Saurabh Singh Thakur. A team led by sanctuary supervisor B.S. Bhagat and Balrampur game ranger Jagatram Maravi walked 10.5 kilometres through compartments 495, 496 and 497 and spotted four suspects in compartment 495. Searches recovered bows and arrows, iron and rope snares, a slingshot, an axe, matches, cooking vessels and plastic sacks. The accused have been identified as Dharamsay (48), Budheshwar (40), Pandra (47) and Sheetal (42), all residents of Kanda village under Pasta police station. A case under the Wildlife (Protection) Act, 1972 has been registered and further investigation is continuing.</p>
+</section>
+<section class="article-body">
+<h2 lang="en">Anti-snare patrol and recovered gear</h2>
+<p lang="en">Officials said the recovered snares and hunting equipment indicated planned poaching activity. Forest guards Amrit Lal, Surendra Kumar, Mahant Toppo, Shivprasad Yadav, Nirmal Bada and Shambhu Ram assisted in the operation.</p>
+<h2 lang="en">Legal action</h2>
+<p lang="en">Forest offence case No. 23735/08 has been registered under the Wildlife (Protection) Act, 1972. The department said such patrols will continue to protect wildlife in the sanctuary.</p>
+</section>
+</main>
+<footer class="site-footer">
+<h3>Sources</h3>
+<ul>
+<li><a href="https://www.bhaskar.com/local/chhattisgarh/balrampur/news/balrampur-semarsot-wildlife-sanctuary-poachers-arrested-forest-dept-140163165.html" rel="noopener noreferrer">Dainik Bhaskar — Full report on the Semarsot Wildlife Sanctuary anti-poaching arrest</a></li>
+</ul>
+<button type="button" id="flag-button">flag the article</button>
+</footer>
+
+<div id="flag-window" class="flag-window" hidden role="dialog" aria-modal="true" aria-labelledby="flag-heading">
+  <div class="flag-box">
+    <h2 id="flag-heading">flag the article</h2>
+    <form id="flag-form">
+      <label for="flag-name">Name</label>
+      <input id="flag-name" name="name" type="text" required>
+      <label for="flag-email">E-Mail ID</label>
+      <input id="flag-email" name="email" type="email" required>
+      <label for="flag-issue">Please explain the issue.</label>
+      <textarea id="flag-issue" name="issue" rows="5" required></textarea>
+      <div class="flag-actions">
+        <button type="submit">Send</button>
+        <button type="button" id="flag-cancel">Cancel</button>
+      </div>
+      <p id="flag-status" class="flag-status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('flag-button');
+  var win = document.getElementById('flag-window');
+  var cancel = document.getElementById('flag-cancel');
+  var form = document.getElementById('flag-form');
+  var status = document.getElementById('flag-status');
+  if (!btn || !win) return;
+  btn.addEventListener('click', function () {
+    win.hidden = false;
+    status.textContent = '';
+    document.getElementById('flag-name').focus();
+  });
+  cancel.addEventListener('click', function () { win.hidden = true; });
+  win.addEventListener('click', function (e) { if (e.target === win) win.hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !win.hidden) win.hidden = true;
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('flag-name').value.trim();
+    var email = document.getElementById('flag-email').value.trim();
+    var issue = document.getElementById('flag-issue').value.trim();
+    var subject = encodeURIComponent('Flag the article: ' + document.title);
+    var body = encodeURIComponent(
+      'Name: ' + name + '\n' +
+      'E-Mail ID: ' + email + '\n' +
+      'Please explain the issue.: ' + issue + '\n\n' +
+      'Article: ' + location.href
+    );
+    status.textContent = 'Opening your email app to send this report...';
+    window.location.href = 'mailto:shrknt2580@gmail.com?subject=' + subject + '&body=' + body;
+  });
+})();
+</script>
+
+</body>
+</html>
