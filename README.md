@@ -20,7 +20,8 @@ Daily Chhattisgarh news digest published at <https://cgsudhi.in/>
 - The edition is ordered by how many Chhattisgarh feeds carry each story; neither
   the ranking nor its criterion is ever shown on the site.
 - Each article page shows the original publication date and time directly below
-  the headline.
+  the headline, and ends with **Previous Article** / **Next Article** buttons that
+  follow the homepage order (the first and last stories show the inactive side).
 - Each article page presents exactly one Hindi summary paragraph first, one
   English summary paragraph next, and then the full report.
 - Article footers contain only hyperlinked source articles.

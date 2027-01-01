@@ -145,7 +145,24 @@ with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
 
 # Article pages: one Hindi summary paragraph first, one English summary
 # paragraph next, then the full report. The footer lists only source links.
-for story in stories:
+def pager(position, total):
+    """Previous Article / Next Article buttons following the homepage order."""
+    prev_href = stories[position - 1]["slug"] + ".html" if position > 0 else ""
+    next_href = (
+        stories[position + 1]["slug"] + ".html" if position + 1 < total else ""
+    )
+    if prev_href:
+        prev = f'<a class="pager-button" href="{esc(prev_href)}" rel="prev">Previous Article</a>'
+    else:
+        prev = '<span class="pager-button is-disabled" aria-disabled="true">Previous Article</span>'
+    if next_href:
+        nxt = f'<a class="pager-button" href="{esc(next_href)}" rel="next">Next Article</a>'
+    else:
+        nxt = '<span class="pager-button is-disabled" aria-disabled="true">Next Article</span>'
+    return f'<nav class="pager" aria-label="Article navigation">\n{prev}\n{nxt}\n</nav>'
+
+
+for position, story in enumerate(stories):
     # The footer carries only the source names, each hyperlinked to the article.
     src_items = "\n".join(
         f'<li><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(source_label(src["name"]))}</a></li>'
@@ -173,6 +190,7 @@ for story in stories:
 <section class="article-body">
 {body}
 </section>
+{pager(position, len(stories))}
 </main>
 <footer class="site-footer">
 <ul>
