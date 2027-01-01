@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the CG Sudhi front page and article pages from data.json."""
+"""Build the CG Sudhi homepage and article pages from data.json."""
 import html
 import json
 import os
@@ -11,21 +11,20 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 ARTICLES = os.path.join(ROOT, "articles")
 DATA = os.path.join(ROOT, "data.json")
 
-# Cutoff for removing stories older than 24 hours at edition build time.
+
 def parse_published(value):
     first = value.split(" (")[0]
     return datetime.strptime(first, "%d %B %Y, %H:%M UTC").replace(tzinfo=timezone.utc)
 
+
 NOW = datetime.now(timezone.utc)
 OLD_CUTOFF = NOW - timedelta(hours=24)
-WINDOW_START = NOW - timedelta(hours=12)
 
 with open(DATA, encoding="utf-8") as fh:
     stories = json.load(fh)
 
+# Drop anything published more than 24 hours ago; preserve the edition's order.
 stories = [s for s in stories if parse_published(s["published"]) >= OLD_CUTOFF]
-stories = sorted(stories, key=lambda s: parse_published(s["published"]), reverse=True)
-
 with open(DATA, "w", encoding="utf-8") as fh:
     json.dump(stories, fh, ensure_ascii=False, indent=2)
 
@@ -78,17 +77,13 @@ FLAG_HTML = """
   <div class="flag-box">
     <h2 id="flag-heading">flag the article</h2>
     <form id="flag-form">
-      <label for="flag-name">Name</label>
+      <label for="flag-name">Name</label><br>
       <input id="flag-name" name="name" type="text" required>
-      <label for="flag-email">E-Mail ID</label>
+      <label for="flag-email">E-Mail ID</label><br>
       <input id="flag-email" name="email" type="email" required>
-      <label for="flag-issue">Please explain the issue.</label>
+      <label for="flag-issue">Please explain the issue.</label><br>
       <textarea id="flag-issue" name="issue" rows="5" required></textarea>
-      <div class="flag-actions">
-        <button type="submit">Send</button>
-        <button type="button" id="flag-cancel">Cancel</button>
-      </div>
-      <p id="flag-status" class="flag-status" aria-live="polite"></p>
+      <button type="submit">Send</button>
     </form>
   </div>
 </div>
@@ -96,16 +91,12 @@ FLAG_HTML = """
 (function () {
   var btn = document.getElementById('flag-button');
   var win = document.getElementById('flag-window');
-  var cancel = document.getElementById('flag-cancel');
   var form = document.getElementById('flag-form');
-  var status = document.getElementById('flag-status');
   if (!btn || !win) return;
   btn.addEventListener('click', function () {
     win.hidden = false;
-    status.textContent = '';
     document.getElementById('flag-name').focus();
   });
-  cancel.addEventListener('click', function () { win.hidden = true; });
   win.addEventListener('click', function (e) { if (e.target === win) win.hidden = true; });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !win.hidden) win.hidden = true;
@@ -122,14 +113,14 @@ FLAG_HTML = """
       'Please explain the issue.: ' + issue + '\\n\\n' +
       'Article: ' + location.href
     );
-    status.textContent = 'Opening your email app to send this report...';
     window.location.href = 'mailto:shrknt2580@gmail.com?subject=' + subject + '&body=' + body;
+    win.hidden = true;
   });
 })();
 </script>
 """
 
-# Homepage: masthead and a plain-text list of clickable headlines.
+# Homepage: masthead and a serially numbered plain-text list of clickable headlines.
 html_parts = [HEAD.format(title="CG Sudhi", css="style.css")]
 html_parts.append('<header class="masthead"><h1>CG Sudhi</h1></header>\n<main class="front-page">\n<ol class="headlines">')
 for story in stories:
@@ -141,8 +132,9 @@ html_parts.append("</ol>\n</main>\n</body>\n</html>\n")
 with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(html_parts))
 
-# Article pages: headline, Hindi summary first, English summary, full report,
-# then a footer with sources and the flag-the-article button only.
+# Article pages: Hindi summary first (one paragraph), English summary second
+# (one paragraph), full report, and a footer containing only sources and the
+# flag-the-article button.
 for story in stories:
     src_items = "\n".join(
         f'<li><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(src["name"])}</a></li>'
@@ -150,7 +142,7 @@ for story in stories:
     )
     body = render_blocks(story["body"])
     page = HEAD.format(title=esc(story["title"]) + " — CG Sudhi", css="../style.css")
-    page += f"""<header class="masthead"><h1><a href="../index.html">CG Sudhi</a></h1></header>
+    page += f"""<header class="masthead"><h1>CG Sudhi</h1></header>
 <main class="story">
 <h2{lang_attr(story["title"])}>{esc(story["title"])}</h2>
 <section class="summary" aria-label="Hindi summary">
@@ -166,7 +158,6 @@ for story in stories:
 </section>
 </main>
 <footer class="site-footer">
-<h3>Sources</h3>
 <ul>
 {src_items}
 </ul>
