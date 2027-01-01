@@ -8,11 +8,19 @@ Daily Chhattisgarh news digest published at <https://cgsudhi.in/>
 
 - Masthead centred at the top: **CG Sudhi**
 - Typography: Times New Roman for English, Nirmala for Hindi.
-- Newsprint-paper texture background; all text black and all clickable links grey.
+- Newsprint-paper texture background (`#F5F2E8`); every piece of text, including
+  headlines and links, is newsprint black (`#1C1A17`).
 - Device-responsive layout (mobile-first, with tablet and desktop breakpoints).
 - Google AdSense loader (`ca-pub-9601105700237629`) inside `<head>` on the
   homepage and every article page.
+- The masthead title is a link back to <https://shrknt2580.github.io/sudhi/>.
+- Homepage-only sub-heading: "The most decluttered and unbaised news curation
+  exclusive to Chhattisgarh State".
 - Plain serially numbered, clickable headline list on the homepage, no images anywhere.
+- The edition is ordered by how many Chhattisgarh feeds carry each story; neither
+  the ranking nor its criterion is ever shown on the site.
+- Each article page shows the original publication date and time directly below
+  the headline.
 - Each article page presents exactly one Hindi summary paragraph first, one
   English summary paragraph next, and then the full report.
 - Article footers contain only hyperlinked source articles.

@@ -12,6 +12,9 @@ ARTICLES = os.path.join(ROOT, "articles")
 DATA = os.path.join(ROOT, "data.json")
 CNAME_FILE = os.path.join(ROOT, "CNAME")
 
+# The masthead title always links back here.
+HOME = "https://shrknt2580.github.io/sudhi/"
+
 
 def read_domain():
     """Custom domain from the CNAME file (GoDaddy → GitHub Pages), or ''.
@@ -55,8 +58,14 @@ OLD_CUTOFF = NOW - timedelta(hours=24)
 with open(DATA, encoding="utf-8") as fh:
     stories = json.load(fh)
 
-# Drop anything published more than 24 hours ago; preserve the edition's order.
+# Drop anything published more than 24 hours ago.
 stories = [s for s in stories if parse_published(s["published"]) >= OLD_CUTOFF]
+
+# Rank the edition by coverage: the more Chhattisgarh feeds carry a story, the
+# higher it sits. Recency breaks ties. The ranking is internal and is never
+# rendered on the homepage or on any article page.
+stories.sort(key=lambda s: (len(s["sources"]), parse_published(s["published"])), reverse=True)
+stories = stories[:50]
 with open(DATA, "w", encoding="utf-8") as fh:
     json.dump(stories, fh, ensure_ascii=False, indent=2)
 
@@ -75,6 +84,13 @@ def devanagari(text):
 
 def lang_attr(text):
     return ' lang="hi" class="hi"' if devanagari(text) else ' lang="en"'
+
+
+def source_label(name):
+    """Just the portal name for the footer: no descriptions, no feed notes."""
+    label = str(name).split(" \u2014 ")[0]
+    label = re.sub(r"\s*\([^)]*\)\s*$", "", label).strip()
+    return label or str(name)
 
 
 def render_blocks(blocks):
@@ -107,7 +123,17 @@ HEAD = """<!DOCTYPE html>
 
 # Homepage: masthead and a serially numbered plain-text list of clickable headlines.
 html_parts = [HEAD.format(title="CG Sudhi", canonical=canonical(""), adsense=ADSENSE, css="style.css")]
-html_parts.append('<header class="masthead"><h1>CG Sudhi</h1></header>\n<main class="front-page">\n<ol class="headlines">')
+MASTHEAD = (
+    '<header class="masthead">'
+    f'<h1><a href="{HOME}">CG Sudhi</a></h1>'
+    "</header>"
+)
+TAGLINE = (
+    '<div class="tagline"><p lang="en">The most decluttered and unbaised news '
+    "curation exclusive to Chhattisgarh State</p></div>"
+)
+
+html_parts.append(MASTHEAD + "\n" + TAGLINE + '\n<main class="front-page">\n<ol class="headlines">')
 for story in stories:
     href = "articles/" + story["slug"] + ".html"
     html_parts.append(
@@ -120,8 +146,9 @@ with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
 # Article pages: one Hindi summary paragraph first, one English summary
 # paragraph next, then the full report. The footer lists only source links.
 for story in stories:
+    # The footer carries only the source names, each hyperlinked to the article.
     src_items = "\n".join(
-        f'<li><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(src["name"])}</a></li>'
+        f'<li><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(source_label(src["name"]))}</a></li>'
         for src in story["sources"]
     )
     body = render_blocks(story["body"])
@@ -131,9 +158,10 @@ for story in stories:
         adsense=ADSENSE,
         css="../style.css",
     )
-    page += f"""<header class="masthead"><h1>CG Sudhi</h1></header>
+    page += f"""{MASTHEAD}
 <main class="story">
 <h2{lang_attr(story["title"])}>{esc(story["title"])}</h2>
+<p class="dateline">Published {esc(story["published"])}</p>
 <section class="summary" aria-label="Hindi summary">
 <h3 lang="hi" class="hi">हिंदी सारांश</h3>
 <p{lang_attr(story["hindi_summary"])}>{esc(story["hindi_summary"])}</p>
