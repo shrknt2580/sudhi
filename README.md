@@ -42,14 +42,15 @@ NaiDunia's, and ETV Bharat has no public Chhattisgarh feed.
 
 ## Method
 
-Headlines published in the twelve hours to 31 December 2026, 11:55 UTC were
-collected from the seven feeds above. Headlines reporting the same story
-were matched across outlets by subject, place and actors. Fifty articles
-are published, one below the other on the front page. Full reports were
-read for each article — primarily the Dainik Bhaskar and Haribhoomi
-reports reached through the feeds above — and enriched, where they added
-verified detail, with News18 Hindi, Live Hindustan, Lalluram, NaiDunia,
-Patrika, IBC24 and national reporting. Every article carries one
+Headlines published in the twelve hours to 1 January 2027, 03:35 UTC
+(09:05 IST) were collected from the seven feeds above. Headlines reporting
+the same story were matched across outlets by subject, place and actors;
+duplicates and roundups were folded into single articles or replaced with
+distinct verified reports so that the 50 published stories are unique. Full
+reports were read for each article — primarily the Dainik Bhaskar,
+Haribhoomi, NaiDunia, Patrika, Lalluram and IBC24 reports reached through
+the feeds and their sister desks — and enriched, where they added verified
+detail, with News18 Hindi and Live Hindustan. Every article carries one
 photograph from its source report. On each article page — the homepage
 carries no source list — the footer prints its source list with direct
 links to the original reports.
