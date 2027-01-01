@@ -1,6 +1,8 @@
 # CG Sudhi
 
-Daily Chhattisgarh news digest published at <https://shrknt2580.github.io/sudhi/>.
+Daily Chhattisgarh news digest published at <https://cgsudhi.in/>
+(GoDaddy domain on GitHub Pages; also at
+<https://shrknt2580.github.io/sudhi/>).
 
 ## Edition
 
@@ -38,12 +40,13 @@ Bhaskar and Haribhoomi are pulled directly from their RSS-linked story pages.
 than 24 hours, and regenerates `index.html` plus all article pages. Commit and
 push to `main` to publish through GitHub Pages.
 
-## Custom domain on GoDaddy
+## Custom domain: cgsudhi.in on GoDaddy
 
-The site can be served from a GoDaddy domain while staying on GitHub Pages:
-point the domain's DNS at GitHub Pages and put the domain in a `CNAME` file
-in the repo root. Full DNS table (GitHub `A`/`AAAA` records for `@`, `www`
-`CNAME` to `shrknt2580.github.io`), GitHub Pages steps, and troubleshooting
-are in [GODADDY-SETUP.md](GODADDY-SETUP.md). `build.py` reads `CNAME` when
-present and adds matching `<link rel="canonical">` tags; without it, the
-site builds unchanged for `shrknt2580.github.io/sudhi/`.
+The site is served from the GoDaddy domain `cgsudhi.in` while staying on
+GitHub Pages: the repo-root `CNAME` file contains `cgsudhi.in`, and
+GoDaddy DNS points `@` at GitHub Pages (`A`/`AAAA` records) with `www` as
+a `CNAME` to `shrknt2580.github.io`. Full DNS table, GitHub Pages steps,
+and troubleshooting are in [GODADDY-SETUP.md](GODADDY-SETUP.md).
+`build.py` reads `CNAME` and adds matching `<link rel="canonical">` tags
+(`https://cgsudhi.in/…`); without a `CNAME` file it builds unchanged for
+`shrknt2580.github.io/sudhi/`.
