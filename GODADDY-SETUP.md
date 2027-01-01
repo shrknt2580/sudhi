@@ -73,12 +73,29 @@ GitHub repo **shrknt2580/sudhi → Settings → Pages → Custom domain** is set
 to `cgsudhi.in` (same value as the repo `CNAME` file). After the DNS
 records above resolve, GitHub's check turns green and the HTTPS
 certificate is provisioned automatically — then tick **Enforce HTTPS**
-in the same Settings → Pages screen (or ask Arena to enable it via the
-API once the certificate is ready).
+in the same Settings → Pages screen. (Arena's GitHub token cannot change
+Pages settings via the API — it returns 403/404 — so this checkbox must
+be ticked by the repo owner in the UI.)
 
-If GitHub shows a `_github-pages-challenge-…` TXT record to add for
-`cgsudhi.in`, that is a standard ownership challenge: add it in GoDaddy
-DNS exactly as shown on GitHub, wait a few minutes, and re-check.
+GitHub may also require an ownership challenge before it verifies the
+domain (Pages API: `protected_domain_state: unverified`). GitHub shows
+steps like: create a TXT record for
+`_github-pages-challenge-shrknt2580.cgsudhi.in` with a given code value.
+In GoDaddy DNS add it as:
+
+| Type | Name (GoDaddy field) | Value | TTL |
+| ---- | -------------------- | ----- | --- |
+| TXT  | `_github-pages-challenge-shrknt2580` | *(code shown by GitHub)* | 3600 |
+
+Use only that left-most label in GoDaddy's Name field — **not** the full
+`_github-pages-challenge-shrknt2580.cgsudhi.in`, or GoDaddy creates
+`…cgsudhi.in.cgsudhi.in`. Copy the code exactly. The code is the public
+DNS value GitHub asks for (not a password). Keep the record until
+GitHub shows the domain verified (keeping it afterwards is harmless).
+GitHub usually verifies within minutes of the TXT appearing, although
+its message warns propagation can take up to 24 hours. Only after
+verification + certificate provisioning does `https://cgsudhi.in` stop
+showing a certificate warning; tick **Enforce HTTPS** then.
 
 ## Step 3 — Check it works
 
