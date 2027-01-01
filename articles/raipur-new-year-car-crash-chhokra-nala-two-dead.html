@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Killed as Car Plunges into Chhokra Nala Near Fundhar After New Year Celebrations — CG Sudhi</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="masthead"><h1><a href="../index.html">CG Sudhi</a></h1></header>
+<main class="story">
+<h2 lang="en">Two Killed as Car Plunges into Chhokra Nala Near Fundhar After New Year Celebrations</h2>
+<section class="summary" aria-label="Hindi summary">
+<h3 lang="hi" class="hi">हिंदी सारांश</h3>
+<p lang="hi" class="hi">नए साल के जश्न के बाद देर रात रायपुर में एक दर्दनाक सड़क हादसा हुआ। नया रायपुर स्थित फेयरवे रिसॉर्ट से लौट रही चार सवारों वाली तेज रफ्तार कार तेलीबांधा थाना क्षेत्र के फुंडहर के पास अनियंत्रित होकर छोकरा नाला में गिर गई। हादसे में युवक विकास सिंह ठाकुर और युवती स्वाति की मौके पर ही मौत हो गई; दोनों क्रमशः बलौदाबाजार और अभनपुर के निवासी बताए जा रहे हैं। सूचना मिलने पर पुलिस मौके पर पहुंची और जांच शुरू की। इसी दौरान आईबीसी24 की रिपोर्ट में राजधानी में नए साल का जश्न शांतिपूर्ण रहने की जानकारी भी दी गई है। कानून-व्यवस्था के लिए शहरभर में एक हजार से अधिक पुलिसकर्मी तैनात किए गए थे, 21 विशेष चेकिंग पॉइंट बनाए गए थे और 44 से अधिक पेट्रोलिंग टीमों तथा 14 क्विक रिस्पांस टीमों ने निगरानी की। धीरे-धीरे बढ़ाए गए शराब और हुड़दंगी तत्वों पर नजर रखने के कारण होटल, क्लब और रिसॉर्ट में जश्न के बावजूद कोई अप्रिय घटना नहीं हुई, हालांकि सुबह के इस हादसे ने नए साल की सुबह को दुखद बना दिया।</p>
+</section>
+<section class="summary" aria-label="English summary">
+<h3 lang="en">English Summary</h3>
+<p lang="en">A late-night road accident after New Year celebrations claimed two lives in Raipur. A speeding car carrying four people was returning from Fairway Resort in New Raipur when it went out of control near Fundhar in the Telibandha police station area and plunged into Chhokra Nala. Vikas Singh Thakur and Swati died at the scene; they were reported to be residents of Balodabazar and Abhanpur respectively. Police reached the spot and opened an investigation. The same report notes that New Year celebrations in the capital were otherwise peaceful, with more than 1,000 police personnel deployed, 21 special checking points, over 44 additional patrol teams and 14 quick response teams keeping watch across hotels, clubs and resorts. Surveillance of identified troublemakers and illegal liquor suppliers helped avoid public disorder, though the crash cast a shadow over the morning.</p>
+</section>
+<section class="article-body">
+<h2 lang="en">Resort return trip ended in the drain</h2>
+<p lang="en">The occupants had celebrated at Fairway Resort and were driving back late at night. The vehicle went off the road near Fundhar and fell into the Chhokra Nala. The two survivors were taken for medical attention while police began examining the site and vehicle condition.</p>
+<h2 lang="en">Heavy policing through the night</h2>
+<p lang="en">Raipur police had deployed over 1,000 personnel across the city with 21 checking points and 44 additional patrol teams alongside 14 quick response teams. Officials said no rioting or open liquor sale was reported during the celebrations.</p>
+</section>
+</main>
+<footer class="site-footer">
+<h3>Sources</h3>
+<ul>
+<li><a href="https://www.ibc24.in/chhattisgarh/raipur/raipur-car-accident-fundhar-chhokra-nala-two-dead-new-year-2027-3875996.html" rel="noopener noreferrer">IBC24 — Full report on the Fundhar car accident and Raipur&#x27;s New Year security deployment</a></li>
+</ul>
+<button type="button" id="flag-button">flag the article</button>
+</footer>
+
+<div id="flag-window" class="flag-window" hidden role="dialog" aria-modal="true" aria-labelledby="flag-heading">
+  <div class="flag-box">
+    <h2 id="flag-heading">flag the article</h2>
+    <form id="flag-form">
+      <label for="flag-name">Name</label>
+      <input id="flag-name" name="name" type="text" required>
+      <label for="flag-email">E-Mail ID</label>
+      <input id="flag-email" name="email" type="email" required>
+      <label for="flag-issue">Please explain the issue.</label>
+      <textarea id="flag-issue" name="issue" rows="5" required></textarea>
+      <div class="flag-actions">
+        <button type="submit">Send</button>
+        <button type="button" id="flag-cancel">Cancel</button>
+      </div>
+      <p id="flag-status" class="flag-status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('flag-button');
+  var win = document.getElementById('flag-window');
+  var cancel = document.getElementById('flag-cancel');
+  var form = document.getElementById('flag-form');
+  var status = document.getElementById('flag-status');
+  if (!btn || !win) return;
+  btn.addEventListener('click', function () {
+    win.hidden = false;
+    status.textContent = '';
+    document.getElementById('flag-name').focus();
+  });
+  cancel.addEventListener('click', function () { win.hidden = true; });
+  win.addEventListener('click', function (e) { if (e.target === win) win.hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !win.hidden) win.hidden = true;
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('flag-name').value.trim();
+    var email = document.getElementById('flag-email').value.trim();
+    var issue = document.getElementById('flag-issue').value.trim();
+    var subject = encodeURIComponent('Flag the article: ' + document.title);
+    var body = encodeURIComponent(
+      'Name: ' + name + '\n' +
+      'E-Mail ID: ' + email + '\n' +
+      'Please explain the issue.: ' + issue + '\n\n' +
+      'Article: ' + location.href
+    );
+    status.textContent = 'Opening your email app to send this report...';
+    window.location.href = 'mailto:shrknt2580@gmail.com?subject=' + subject + '&body=' + body;
+  });
+})();
+</script>
+
+</body>
+</html>

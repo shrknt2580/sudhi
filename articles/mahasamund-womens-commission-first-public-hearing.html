@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Women&#x27;s Commission Holds First Mahasamund Hearing, 19 of 24 Cases Taken Up — CG Sudhi</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="masthead"><h1><a href="../index.html">CG Sudhi</a></h1></header>
+<main class="story">
+<h2 lang="en">Women&#x27;s Commission Holds First Mahasamund Hearing, 19 of 24 Cases Taken Up</h2>
+<section class="summary" aria-label="Hindi summary">
+<h3 lang="hi" class="hi">हिंदी सारांश</h3>
+<p lang="hi" class="hi">छत्तीसगढ़ राज्य महिला आयोग की अध्यक्ष डॉ. ममता साहू की अध्यक्षता और सदस्य सरला कोसरिया की उपस्थिति में महासमुंद के कलेक्टर सभाकक्ष में महिला उत्पीड़न से जुड़े मामलों की पहली जनसुनवाई हुई। प्रदेश स्तर पर यह आयोग की 15वीं और जिले में पहली जनसुनवाई थी। सुनवाई के लिए रखे गए 24 प्रकरणों में से 19 की सुनवाई पूरी हुई, जबकि शेष पर कार्रवाई जारी है। मामलों में घरेलू विवाद, मानसिक प्रताड़ना, मारपीट, भरण-पोषण, सामाजिक बहिष्कार और अवैध ब्याज वसूली शामिल थे; एक प्रकरण में आयोग ने स्वतः संज्ञान भी लिया। एक शिकायत में आवेदिका ने बताया कि 70 हजार रुपए के बदले उससे एक लाख रुपए की मांग की जा रही है और सुनवाई के दौरान अनावेदक ने बिना साहूकारी लाइसेंस के पैसा देने की बात स्वीकार की। आयोग ने पिथौरा थाना पुलिस को मामले में उचित कार्रवाई के निर्देश दिए। एक पारिवारिक विवाद में छह महीने तक निगरानी रखने का फैसला भी लिया गया।</p>
+</section>
+<section class="summary" aria-label="English summary">
+<h3 lang="en">English Summary</h3>
+<p lang="en">The Chhattisgarh State Women&#x27;s Commission held its first public hearing in Mahasamund at the Collector&#x27;s conference hall, chaired by Dr Mamta Sahu with member Sarla Kosaria present. It was the commission&#x27;s 15th hearing statewide. Of 24 cases listed, 19 were heard and work on the remainder continues. Complaints covered domestic disputes, mental harassment, physical assault, maintenance, social boycott and illegal recovery of interest; in one case the commission took suo motu cognisance. In a lending dispute, a complainant said she was being asked for ₹1 lakh against a ₹70,000 loan, and the respondent admitted during the hearing that he held no moneylending licence. The commission directed Pithora police to take appropriate action and ordered six months of monitoring in one family dispute.</p>
+</section>
+<section class="article-body">
+<h2 lang="en">Cases heard and directions issued</h2>
+<p lang="en">The public hearing brought women from the district before the commission to present grievances ranging from maintenance and harassment to illegal lending practices. Dr Sahu said the commission would monitor compliance in selected family cases and follow up with the police on the lending complaint.</p>
+<h2 lang="en">Reach of the commission</h2>
+<p lang="en">Officials said taking the hearing to the district level allows complainants who cannot travel to Raipur to be heard directly, and helps coordinate with local police and the district administration.</p>
+</section>
+</main>
+<footer class="site-footer">
+<h3>Sources</h3>
+<ul>
+<li><a href="https://www.haribhoomi.com/state-local/chhattishgarh/news/mahasamund-women-commission-hearing-19-cases-illegal-interest-recovery-action-128547" rel="noopener noreferrer">Haribhoomi — Full report on the Chhattisgarh Women&#x27;s Commission public hearing in Mahasamund</a></li>
+</ul>
+<button type="button" id="flag-button">flag the article</button>
+</footer>
+
+<div id="flag-window" class="flag-window" hidden role="dialog" aria-modal="true" aria-labelledby="flag-heading">
+  <div class="flag-box">
+    <h2 id="flag-heading">flag the article</h2>
+    <form id="flag-form">
+      <label for="flag-name">Name</label>
+      <input id="flag-name" name="name" type="text" required>
+      <label for="flag-email">E-Mail ID</label>
+      <input id="flag-email" name="email" type="email" required>
+      <label for="flag-issue">Please explain the issue.</label>
+      <textarea id="flag-issue" name="issue" rows="5" required></textarea>
+      <div class="flag-actions">
+        <button type="submit">Send</button>
+        <button type="button" id="flag-cancel">Cancel</button>
+      </div>
+      <p id="flag-status" class="flag-status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('flag-button');
+  var win = document.getElementById('flag-window');
+  var cancel = document.getElementById('flag-cancel');
+  var form = document.getElementById('flag-form');
+  var status = document.getElementById('flag-status');
+  if (!btn || !win) return;
+  btn.addEventListener('click', function () {
+    win.hidden = false;
+    status.textContent = '';
+    document.getElementById('flag-name').focus();
+  });
+  cancel.addEventListener('click', function () { win.hidden = true; });
+  win.addEventListener('click', function (e) { if (e.target === win) win.hidden = true; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !win.hidden) win.hidden = true;
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('flag-name').value.trim();
+    var email = document.getElementById('flag-email').value.trim();
+    var issue = document.getElementById('flag-issue').value.trim();
+    var subject = encodeURIComponent('Flag the article: ' + document.title);
+    var body = encodeURIComponent(
+      'Name: ' + name + '\n' +
+      'E-Mail ID: ' + email + '\n' +
+      'Please explain the issue.: ' + issue + '\n\n' +
+      'Article: ' + location.href
+    );
+    status.textContent = 'Opening your email app to send this report...';
+    window.location.href = 'mailto:shrknt2580@gmail.com?subject=' + subject + '&body=' + body;
+  });
+})();
+</script>
+
+</body>
+</html>
