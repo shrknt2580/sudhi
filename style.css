@@ -46,12 +46,23 @@ h3 {
   overflow-wrap: break-word;
 }
 
+.hi,
+p[lang="hi"],
+a[lang="hi"],
+h2[lang="hi"],
+h3[lang="hi"] {
+  font-family: "Nirmala UI", Nirmala, "Nirmala Text", "Noto Sans Devanagari", sans-serif;
+  line-height: 1.8;
+}
+
 /* Every clickable link is grey — with no exceptions. */
 a,
 a:visited,
 a:hover,
 a:active,
-a:focus {
+a:focus,
+a[lang="hi"],
+a.hi {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -63,16 +74,6 @@ input:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
-}
-
-.hi,
-p[lang="hi"],
-a[lang="hi"],
-h2[lang="hi"],
-h3[lang="hi"] {
-  font-family: "Nirmala UI", Nirmala, "Nirmala Text", "Noto Sans Devanagari", sans-serif;
-  color: var(--ink);
-  line-height: 1.8;
 }
 
 .masthead {
