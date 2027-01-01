@@ -24,8 +24,8 @@ from glob import glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://shrknt2580.github.io/sudhi/"
-EDIT_DATE = "31 December 2026, 11:55 UTC (17:25 IST)"
-EDITION_LINE = "Raipur &middot; Thursday, 31 December 2026"
+EDIT_DATE = "1 January 2027, 03:35 UTC (09:05 IST)"
+EDITION_LINE = "Raipur &middot; Friday, 1 January 2027"
 
 with open(os.path.join(ROOT, "data.json"), encoding="utf-8") as fh:
     STORIES = json.load(fh)
@@ -176,7 +176,7 @@ def render_index():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CG Sudhi &mdash; Chhattisgarh News</title>
-<meta name="description" content="CG Sudhi: Chhattisgarh news of 31 December 2026. On the front page each article shows its photograph, its headline and a detailed summary in Hindi; the headline leads to the full article with a summary in English, key facts and sources.">
+<meta name="description" content="CG Sudhi: Chhattisgarh news of 1 January 2027. On the front page each article shows its photograph, its headline and a detailed summary in Hindi; the headline leads to the full article with a summary in English, key facts and sources.">
 <link rel="canonical" href="{SITE}">
 <link rel="stylesheet" href="style.css">
 </head>
