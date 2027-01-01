@@ -12,7 +12,9 @@ ARTICLES = os.path.join(ROOT, "articles")
 DATA = os.path.join(ROOT, "data.json")
 
 ADSENSE = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9601105700237629"
-     crossorigin="anonymous"></script>"""
+     crossorigin="anonymous"></script>
+
+<meta name="google-adsense-account" content="ca-pub-9601105700237629">"""
 
 
 def parse_published(value):
