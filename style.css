@@ -175,76 +175,6 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
-button {
-  font-family: "Times New Roman", Times, serif;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid var(--ink);
-  padding: 0.55rem 1rem;
-  min-height: 44px;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-button:hover {
-  background: rgba(255, 255, 255, 0.75);
-}
-
-.flag-window {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.48);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
-  z-index: 100;
-}
-
-.flag-window[hidden] {
-  display: none;
-}
-
-.flag-box {
-  width: 100%;
-  max-width: 480px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: var(--paper);
-  background-image: var(--grain), linear-gradient(180deg, #f4eedd, var(--paper));
-  border: 2px solid var(--ink);
-  padding: clamp(1rem, 4vw, 1.5rem);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
-}
-
-.flag-box h2 {
-  margin: 0 0 0.9rem;
-  font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.5rem);
-}
-
-.flag-box label {
-  display: inline-block;
-  margin: 0.75rem 0 0.3rem;
-  font-weight: 700;
-}
-
-.flag-box input,
-.flag-box textarea {
-  display: block;
-  width: 100%;
-  font-family: "Times New Roman", Times, serif;
-  font-size: 1rem;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid var(--ink);
-  padding: 0.5rem 0.6rem;
-}
-
-.flag-box button[type="submit"] {
-  margin-top: 1rem;
-  min-width: 6rem;
-}
-
 /* Tablet and wider: airier newsprint columns and wider reading measure. */
 @media (min-width: 640px) {
   .front-page,
@@ -294,10 +224,5 @@ button:hover {
   body {
     background: #ffffff;
     font-size: 12pt;
-  }
-
-  .flag-window,
-  .site-footer button {
-    display: none;
   }
 }

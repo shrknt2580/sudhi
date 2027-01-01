@@ -8,14 +8,12 @@ Daily Chhattisgarh news digest published at <https://shrknt2580.github.io/sudhi/
 - Typography: Times New Roman for English, Nirmala for Hindi.
 - Newsprint-paper texture background; all text black and all clickable links grey.
 - Device-responsive layout (mobile-first, with tablet and desktop breakpoints).
+- Google AdSense loader (`ca-pub-9601105700237629`) inside `<head>` on the
+  homepage and every article page.
 - Plain serially numbered, clickable headline list on the homepage, no images anywhere.
-- Each article page presents one Hindi summary paragraph first, one English
-  summary paragraph next, and then the full report.
-- Article footers contain only hyperlinked source articles and the
-  **flag the article** button. The button opens a popup with "Name",
-  "E-Mail ID", and "Please explain the issue.", which composes an email to
-  `shrknt2580@gmail.com` (sent from the connected Gmail account
-  `217ramashray@gmail.com` when the visitor's mail client uses that account).
+- Each article page presents exactly one Hindi summary paragraph first, one
+  English summary paragraph next, and then the full report.
+- Article footers contain only hyperlinked source articles.
 - Stories older than 24 hours are removed on each rebuild.
 
 ## Chhattisgarh RSS feeds used

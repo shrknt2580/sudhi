@@ -11,6 +11,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 ARTICLES = os.path.join(ROOT, "articles")
 DATA = os.path.join(ROOT, "data.json")
 
+ADSENSE = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9601105700237629"
+     crossorigin="anonymous"></script>"""
+
 
 def parse_published(value):
     first = value.split(" (")[0]
@@ -67,61 +70,14 @@ HEAD = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+{adsense}
 <link rel="stylesheet" href="{css}">
 </head>
 <body>
 """
 
-FLAG_HTML = """
-<div id="flag-window" class="flag-window" hidden role="dialog" aria-modal="true" aria-labelledby="flag-heading">
-  <div class="flag-box">
-    <h2 id="flag-heading">flag the article</h2>
-    <form id="flag-form">
-      <label for="flag-name">Name</label><br>
-      <input id="flag-name" name="name" type="text" required>
-      <label for="flag-email">E-Mail ID</label><br>
-      <input id="flag-email" name="email" type="email" required>
-      <label for="flag-issue">Please explain the issue.</label><br>
-      <textarea id="flag-issue" name="issue" rows="5" required></textarea>
-      <button type="submit">Send</button>
-    </form>
-  </div>
-</div>
-<script>
-(function () {
-  var btn = document.getElementById('flag-button');
-  var win = document.getElementById('flag-window');
-  var form = document.getElementById('flag-form');
-  if (!btn || !win) return;
-  btn.addEventListener('click', function () {
-    win.hidden = false;
-    document.getElementById('flag-name').focus();
-  });
-  win.addEventListener('click', function (e) { if (e.target === win) win.hidden = true; });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !win.hidden) win.hidden = true;
-  });
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('flag-name').value.trim();
-    var email = document.getElementById('flag-email').value.trim();
-    var issue = document.getElementById('flag-issue').value.trim();
-    var subject = encodeURIComponent('Flag the article: ' + document.title);
-    var body = encodeURIComponent(
-      'Name: ' + name + '\\n' +
-      'E-Mail ID: ' + email + '\\n' +
-      'Please explain the issue.: ' + issue + '\\n\\n' +
-      'Article: ' + location.href
-    );
-    window.location.href = 'mailto:shrknt2580@gmail.com?subject=' + subject + '&body=' + body;
-    win.hidden = true;
-  });
-})();
-</script>
-"""
-
 # Homepage: masthead and a serially numbered plain-text list of clickable headlines.
-html_parts = [HEAD.format(title="CG Sudhi", css="style.css")]
+html_parts = [HEAD.format(title="CG Sudhi", adsense=ADSENSE, css="style.css")]
 html_parts.append('<header class="masthead"><h1>CG Sudhi</h1></header>\n<main class="front-page">\n<ol class="headlines">')
 for story in stories:
     href = "articles/" + story["slug"] + ".html"
@@ -132,16 +88,15 @@ html_parts.append("</ol>\n</main>\n</body>\n</html>\n")
 with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(html_parts))
 
-# Article pages: Hindi summary first (one paragraph), English summary second
-# (one paragraph), full report, and a footer containing only sources and the
-# flag-the-article button.
+# Article pages: one Hindi summary paragraph first, one English summary
+# paragraph next, then the full report. The footer lists only source links.
 for story in stories:
     src_items = "\n".join(
         f'<li><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(src["name"])}</a></li>'
         for src in story["sources"]
     )
     body = render_blocks(story["body"])
-    page = HEAD.format(title=esc(story["title"]) + " — CG Sudhi", css="../style.css")
+    page = HEAD.format(title=esc(story["title"]) + " — CG Sudhi", adsense=ADSENSE, css="../style.css")
     page += f"""<header class="masthead"><h1>CG Sudhi</h1></header>
 <main class="story">
 <h2{lang_attr(story["title"])}>{esc(story["title"])}</h2>
@@ -161,9 +116,7 @@ for story in stories:
 <ul>
 {src_items}
 </ul>
-<button type="button" id="flag-button">flag the article</button>
 </footer>
-{FLAG_HTML}
 </body>
 </html>
 """
