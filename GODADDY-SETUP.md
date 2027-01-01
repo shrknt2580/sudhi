@@ -34,7 +34,11 @@ GoDaddy parking IPs `13.248.243.5` / `76.223.105.230`.
 1. Log in at <https://godaddy.com> → **My Products** → **cgsudhi.in** → **DNS**.
 2. In the DNS records table, **delete or edit** any of these defaults if present:
    - `A` record for `@` pointing to a GoDaddy parking IP
-     (`13.248.243.5`, `76.223.105.230`, `92.242…`, `161.35…`)
+     (`13.248.243.5`, `76.223.105.230` — the parking IPs actually seen
+     for `cgsudhi.in` — or `92.242…`, `161.35…`). **All four GitHub `A`
+     records below must replace these; the `AAAA` records alone are not
+     enough.** If GoDaddy won't let you add a second `A @`, edit an
+     existing parking row and change its value instead.
    - `AAAA` record for `@` pointing to GoDaddy parking
    - `CNAME` record for `www` pointing anywhere except the value below
    - any **URL Forwarding** for `@` or `www` (GoDaddy → Forwarding section)
@@ -98,6 +102,7 @@ DNS exactly as shown on GitHub, wait a few minutes, and re-check.
 
 | Symptom | Fix |
 | --- | --- |
+| Browser: "Your connection is not private" for `https://cgsudhi.in` | The parking IPv4 `A @` records (`13.248.243.5` / `76.223.105.230`) are still present — browsers are reaching GoDaddy's parking server, whose certificate doesn't match `cgsudhi.in`, and GitHub keeps the domain *unverified* (no certificate issued) until the `A` records point to GitHub. This is not a hack/virus and "Proceed anyway" is not the fix. Delete the parking `A @` rows, add all four GitHub `A` rows, set `www` `CNAME` to `shrknt2580.github.io`, wait for propagation + GitHub's DNS check to turn green, then enable **Enforce HTTPS**. Test over `http://` first; the `https://` warning clears only after GitHub provisions the certificate (minutes to hours after DNS is correct). |
 | GoDaddy parking page still shows | A default parking `A @`, `AAAA @`, or URL Forwarding was left in place — delete it (Step 1.2) and wait for propagation. |
 | `www` shows an error, bare domain works | The `www` `CNAME` must be exactly `shrknt2580.github.io` (no `https://`, no `/sudhi`). |
 | GitHub says "domain is not properly configured" | DNS hasn't propagated yet, or a record above is missing/wrong type. Re-check the table, then wait and re-save in Settings → Pages. |
