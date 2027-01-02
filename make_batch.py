@@ -196,6 +196,10 @@ def published_links():
                 if line.strip():
                     for src in json.loads(line).get("sources", []):
                         links.add(src.get("url"))
+    skip_file = os.path.join(ROOT, "data", "skipped.json")
+    if os.path.exists(skip_file):
+        with open(skip_file, encoding="utf-8") as fh:
+            links.update(json.load(fh).keys())
     for path in sorted(__import__("glob").glob(os.path.join(INCOMING, "*.json"))):
         with open(path, encoding="utf-8") as fh:
             for rec in json.load(fh):
