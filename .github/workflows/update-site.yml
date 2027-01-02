@@ -1,0 +1,97 @@
+name: Update CG Sudhi
+
+# Runs on GitHub's runners, which have full outbound network access, so the
+# 11 Chhattisgarh feeds and the publishers' image servers are reachable.
+#
+# What it does every hour:
+#   1. attaches ONE lead image (with publisher credit) to every published
+#      article in data/articles.jsonl that does not have one yet;
+#   2. pulls the 24-hour window of the 11 feeds into an artifact for
+#      editorial review (new articles still get their Hindi + English
+#      summary written in seed_articles.py before they go live);
+#   3. rebuilds the static site and commits the result, which triggers
+#      GitHub Pages.
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly, at :17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-site
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Attach one image per article and fetch the last 24 hours of feeds
+        run: |
+          python3 fetch_feeds.py --backfill-images \
+            --json "$RUNNER_TEMP/latest-fetch.json" 2>&1 | tee "$RUNNER_TEMP/fetch.log"
+
+      - name: Report new articles for review
+        if: always()
+        run: |
+          {
+            echo "### CG Sudhi feed run"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| Articles with an image | $(grep -c '"image":' data/articles.jsonl || true) |"
+            echo "| Articles in store | $(wc -l < data/articles.jsonl) |"
+            echo ""
+            if [ -f "$RUNNER_TEMP/fetched.json" ] || [ -f "$RUNNER_TEMP/latest-fetch.json" ]; then
+              f="$RUNNER_TEMP/latest-fetch.json"
+              [ -f "$f" ] && python3 - "$f" <<'PY'
+          import json, sys, pathlib
+          p = pathlib.Path(sys.argv[1])
+          if not p.exists():
+              raise SystemExit
+          items = json.loads(p.read_text(encoding="utf-8"))
+          print(f"**{len(items)} new items in the last 24 hours** (not yet on the site — "
+                "they need a Hindi + English summary in `seed_articles.py`).")
+          print()
+          for it in items[:25]:
+              print(f"- {it.get('published_at') or 'undated'} — {it.get('source')}: {it.get('title')}")
+              print(f"  {it.get('link')}")
+          PY
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the feed run for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feed-run
+          path: |
+            ${{ runner.temp }}/latest-fetch.json
+            ${{ runner.temp }}/fetch.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Rebuild the site
+        run: python3 build_site.py
+
+      - name: Commit images and pages
+        run: |
+          git config user.name "CG Sudhi bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A images data index.html articles
+          if git diff --cached --quiet; then
+            echo "Nothing to publish."
+            exit 0
+          fi
+          git commit -m "Attach article images and rebuild site ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git push

@@ -48,6 +48,25 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 .site-footer li { margin: 4px 0; }
 .site-footer a { color: #1d4f91; }
 .footer-nav { margin-bottom: 8px; line-height: 1.8; }
+/* one image per article */
+.headline-list li.card { padding: 16px 4px; }
+.card-link { display: flex; gap: 16px; align-items: flex-start; text-decoration: none; color: inherit; }
+.card-thumb { flex: 0 0 186px; margin: 0; }
+.card-thumb img { display: block; width: 186px; height: 116px; object-fit: cover; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+.card-body { flex: 1 1 auto; min-width: 0; }
+.card-body .hl { display: block; color: #1d4f91; font-size: 1.25rem; line-height: 1.5; }
+.card-link:hover .hl { text-decoration: underline; }
+.img-credit { display: block; margin-top: 6px; font-size: .82rem; color: #7a6448; font-style: italic; }
+.img-credit a { color: #7a6448; }
+article figure.hero { margin: 0 0 20px; }
+article figure.hero img { display: block; width: 100%; height: auto; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+article figure.hero figcaption { margin-top: 7px; font-size: .85rem; color: #6b543a; font-style: italic; }
+article figure.hero figcaption a { color: #1d4f91; }
+@media (max-width: 560px) {
+  .card-link { display: block; }
+  .card-thumb { margin-bottom: 10px; }
+  .card-thumb img { width: 100%; height: auto; }
+}
 </style>
 </head>
 <body>
@@ -58,6 +77,7 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 </header>
 <main>
 <article>
+<figure class="hero"><img src="../images/pending.svg" alt="रायपुर में रेल हादसा, मालगाड़ी के इंजन समेत 3 डिब्बे पटरी से उतरे, रायपुर-दुर्ग रेलखंड पर कई ट्रेनें प्रभावित" referrerpolicy="no-referrer"><figcaption class="en">Image: CG Sudhi (image not available from source)</figcaption></figure>
 <h1 class="hi" lang="hi">रायपुर में रेल हादसा, मालगाड़ी के इंजन समेत 3 डिब्बे पटरी से उतरे, रायपुर-दुर्ग रेलखंड पर कई ट्रेनें प्रभावित</h1>
 <span class="pub-time en"><time datetime="2027-01-02T08:40:59+05:30">2 January 2027, 08:40 AM IST</time></span>
 <p class="summary hi" lang="hi">शनिवार सुबह करीब 5 बजे रायपुर-दुर्ग रेलखंड पर सरोना बाईपास के पास एक मालगाड़ी के दो इंजन समेत तीन डिब्बे पटरी से उतर गए। प्रारंभिक जानकारी के अनुसार मालगाड़ी रेड सिग्नल पार करने के दौरान हादसे का शिकार हुई और डब्ल्यूएजी-12 इंजन समेत कई डिब्बे पटरी से उतरे; हादसे में किसी के हताहत होने की जानकारी नहीं मिली है। घटना बाइपास लाइन पर हुई, जिससे मुंबई-हावड़ा मुख्य मार्ग का परिचालन प्रभावित नहीं हुआ, हालांकि कई ट्रेनें देरी से चलीं और रेलवे ने राहत व ट्रैक बहाली का काम शुरू कर दिया है। रायपुर रेल मंडल के डीआरएम मौके पर पहुंचकर स्थिति का जायजा ले रहे हैं।</p>

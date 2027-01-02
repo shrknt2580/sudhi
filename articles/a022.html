@@ -48,6 +48,25 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 .site-footer li { margin: 4px 0; }
 .site-footer a { color: #1d4f91; }
 .footer-nav { margin-bottom: 8px; line-height: 1.8; }
+/* one image per article */
+.headline-list li.card { padding: 16px 4px; }
+.card-link { display: flex; gap: 16px; align-items: flex-start; text-decoration: none; color: inherit; }
+.card-thumb { flex: 0 0 186px; margin: 0; }
+.card-thumb img { display: block; width: 186px; height: 116px; object-fit: cover; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+.card-body { flex: 1 1 auto; min-width: 0; }
+.card-body .hl { display: block; color: #1d4f91; font-size: 1.25rem; line-height: 1.5; }
+.card-link:hover .hl { text-decoration: underline; }
+.img-credit { display: block; margin-top: 6px; font-size: .82rem; color: #7a6448; font-style: italic; }
+.img-credit a { color: #7a6448; }
+article figure.hero { margin: 0 0 20px; }
+article figure.hero img { display: block; width: 100%; height: auto; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+article figure.hero figcaption { margin-top: 7px; font-size: .85rem; color: #6b543a; font-style: italic; }
+article figure.hero figcaption a { color: #1d4f91; }
+@media (max-width: 560px) {
+  .card-link { display: block; }
+  .card-thumb { margin-bottom: 10px; }
+  .card-thumb img { width: 100%; height: auto; }
+}
 </style>
 </head>
 <body>
@@ -58,6 +77,7 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 </header>
 <main>
 <article>
+<figure class="hero"><img src="../images/pending.svg" alt="सरगुजा में लौटी कड़ाके की ठंड:2 दिन में 6 डिग्री गिरा पारा, पाट इलाकों में तापमान 4 डिग्री, उत्तरी सर्द हवाओं ने ठिठुराया" referrerpolicy="no-referrer"><figcaption class="en">Image: CG Sudhi (image not available from source)</figcaption></figure>
 <h1 class="hi" lang="hi">सरगुजा में लौटी कड़ाके की ठंड:2 दिन में 6 डिग्री गिरा पारा, पाट इलाकों में तापमान 4 डिग्री, उत्तरी सर्द हवाओं ने ठिठुराया</h1>
 <span class="pub-time en"><time datetime="2027-01-02T11:05:07+05:30">2 January 2027, 11:05 AM IST</time></span>
 <p class="summary hi" lang="hi">सरगुजा जिले में दो दिनों में तापमान करीब 6 डिग्री गिरने के बाद कड़ाके की ठंड लौट आई है। उत्तरी सर्द हवाओं के असर से पाट इलाकों में न्यूनतम तापमान 4 डिग्री तक पहुंच गया और अंबिकापुर सहित ऊपरी हिस्सों में लोग ठिठुर रहे हैं।</p>
