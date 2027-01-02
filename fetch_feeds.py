@@ -39,6 +39,7 @@ import re
 import sys
 import time
 import hashlib
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -153,13 +154,35 @@ def merge_same_news(items):
 # --------------------------------------------------------------------------
 # http
 # --------------------------------------------------------------------------
+BROWSER_HEADERS = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "hi-IN,hi;q=0.9,en;q=0.8",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Cache-Control": "no-cache",
+}
+
+
 def fetch(url, referer=None):
     headers = dict(HEADERS)
     if referer:
         headers["Referer"] = referer
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (403, 429):
+            raise
+        # Some publishers gate ridiculously on header shape; retry once as a
+        # full browser navigation before giving up.
+        retry = {**headers, **BROWSER_HEADERS}
+        req = urllib.request.Request(url, headers=retry)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.read().decode("utf-8", errors="replace")
 
 
 def strip_html(text):
@@ -409,6 +432,34 @@ def scrape_article(url, portal=""):
     return "\n".join(parser.paras)
 
 
+def parse_json_feed(raw):
+    """Parse a JSON feed / CMS endpoint into items (title, link, date)."""
+    try:
+        data = json.loads(raw)
+    except Exception:
+        return []
+    found = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            link = node.get("url") or node.get("link") or node.get("permalink") or node.get("webUrl")
+            title = node.get("title") or node.get("headline") or node.get("name")
+            date = (node.get("published_at") or node.get("published") or node.get("pubDate")
+                    or node.get("date") or node.get("created_at") or node.get("modified"))
+            if isinstance(link, str) and isinstance(title, str) and link.startswith("http") and len(title) > 10:
+                found.append({"title": strip_html(title), "link": link,
+                              "pubDate": str(date or ""), "description": "",
+                              "image_url_feed": ""})
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(data)
+    return found
+
+
 def parse_listing_page(page_html, base_url):
     """Extract article links from an HTML listing page (e.g. Navpradesh)."""
     links = []
@@ -523,13 +574,18 @@ def main():
             continue
 
         # HTML listing page vs XML feed
-        if raw.lstrip().lower().startswith("<!doctype") or raw.lstrip().lower().startswith("<html"):
+        head = raw.lstrip()[:200].lower()
+        if head.startswith("<!doctype") or head.startswith("<html"):
             items = parse_listing_page(raw, url)
+        elif head.startswith("[") or head.startswith("{"):
+            items = parse_json_feed(raw)
         else:
             try:
                 items = parse_items(raw)
             except ET.ParseError:
-                items = parse_listing_page(raw, url)
+                items = []
+            if not items:
+                items = parse_json_feed(raw) or parse_listing_page(raw, url)
 
         kept = []
         skipped = 0
