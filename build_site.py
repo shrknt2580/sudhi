@@ -20,6 +20,9 @@ Rules:
   * Articles about the same exact news (same normalized headline) are
     merged: summaries combined, headline/date of the newer article kept.
   * Previous button jumps to the newer article, Next to the older one.
+  * One image per article: shown with the Hindi headline on the
+    homepage and at the top of the article page with full credit to the
+    publisher the image came from.
 """
 
 import html
@@ -79,6 +82,25 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 .site-footer li { margin: 4px 0; }
 .site-footer a { color: #1d4f91; }
 .footer-nav { margin-bottom: 8px; line-height: 1.8; }
+/* one image per article */
+.headline-list li.card { padding: 16px 4px; }
+.card-link { display: flex; gap: 16px; align-items: flex-start; text-decoration: none; color: inherit; }
+.card-thumb { flex: 0 0 186px; margin: 0; }
+.card-thumb img { display: block; width: 186px; height: 116px; object-fit: cover; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+.card-body { flex: 1 1 auto; min-width: 0; }
+.card-body .hl { display: block; color: #1d4f91; font-size: 1.25rem; line-height: 1.5; }
+.card-link:hover .hl { text-decoration: underline; }
+.img-credit { display: block; margin-top: 6px; font-size: .82rem; color: #7a6448; font-style: italic; }
+.img-credit a { color: #7a6448; }
+article figure.hero { margin: 0 0 20px; }
+article figure.hero img { display: block; width: 100%; height: auto; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+article figure.hero figcaption { margin-top: 7px; font-size: .85rem; color: #6b543a; font-style: italic; }
+article figure.hero figcaption a { color: #1d4f91; }
+@media (max-width: 560px) {
+  .card-link { display: block; }
+  .card-thumb { margin-bottom: 10px; }
+  .card-thumb img { width: 100%; height: auto; }
+}
 """
 
 
@@ -242,12 +264,59 @@ def footer_nav(prefix=""):
     )
 
 
+PENDING_IMAGE = "images/pending.svg"
+
+PENDING_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Image being retrieved from the source publication">
+<rect width="960" height="540" fill="#efe6d2"/>
+<rect x="10" y="10" width="940" height="520" fill="none" stroke="#d8c9a8" stroke-width="3"/>
+<text x="480" y="252" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="40" fill="#8a6d3b">CG Sudhi</text>
+<text x="480" y="300" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="25" fill="#6b543a">Image being retrieved from the source publication</text>
+</svg>
+"""
+
+
+def ensure_pending_image():
+    """Write the neutral placeholder used until a lead image is fetched."""
+    os.makedirs(os.path.join(ROOT, "images"), exist_ok=True)
+    path = os.path.join(ROOT, PENDING_IMAGE)
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(PENDING_SVG)
+    return path
+
+
+def image_of(rec):
+    """(site-relative image path, credit, credit url) for a record."""
+    img = rec.get("image") or ""
+    if not img:
+        return PENDING_IMAGE, "CG Sudhi (image not available from source)", ""
+    return img, rec.get("image_credit") or "Source", rec.get("image_credit_url") or ""
+
+
+def credit_html(rec, prefix="", cls="img-credit en"):
+    """Full credit line for the image used with an article."""
+    _img, credit, credit_url = image_of(rec)
+    if credit_url:
+        return (
+            f'<span class="{cls}">Image: <a href="{esc(credit_url)}" rel="noopener">'
+            f'{esc(credit)}</a></span>'
+        )
+    return f'<span class="{cls}">Image: {esc(credit)}</span>'
+
+
 def homepage(items):
     lis = []
     for rec in items:
+        img, _credit, _curl = image_of(rec)
         lis.append(
-            f'<li><a class="hi" lang="hi" href="articles/{rec["id"]}.html">{esc(rec["headline_hi"])}</a>'
-            f'<span class="pub-time en"><time datetime="{rec["published_at"]}">{fmt_time(rec["published_at"])}</time></span></li>'
+            f'<li class="card"><a class="card-link" href="articles/{rec["id"]}.html">'
+            f'<figure class="card-thumb"><img src="{esc(img)}" alt="{esc(rec["headline_hi"])}" '
+            f'loading="lazy" referrerpolicy="no-referrer"></figure>'
+            f'<div class="card-body">'
+            f'<span class="hl hi" lang="hi">{esc(rec["headline_hi"])}</span>'
+            f'<span class="pub-time en"><time datetime="{rec["published_at"]}">{fmt_time(rec["published_at"])}</time></span>'
+            f'{credit_html(rec)}'
+            f'</div></a></li>'
         )
     body = f"""<main>
 <ul class="headline-list">
@@ -275,8 +344,18 @@ def article_page(rec, newer, older):
         f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["name"])}</a></li>'
         for s in rec["sources"]
     )
+    img, _credit, credit_url = image_of(rec)
+    hero = (
+        f'<figure class="hero">'
+        f'<img src="../{esc(img)}" alt="{esc(rec["headline_hi"])}" referrerpolicy="no-referrer">'
+        f'<figcaption class="en">Image: '
+        + (f'<a href="{esc(credit_url)}" rel="noopener">{esc(rec.get("image_credit") or "Source")}</a>'
+           if credit_url else esc(rec.get("image_credit") or _credit))
+        + '</figcaption></figure>'
+    )
     body = f"""<main>
 <article>
+{hero}
 <h1 class="hi" lang="hi">{esc(rec["headline_hi"])}</h1>
 <span class="pub-time en"><time datetime="{rec["published_at"]}">{fmt_time(rec["published_at"])}</time></span>
 <p class="summary hi" lang="hi">{esc(rec["summary_hi"])}</p>
@@ -299,6 +378,7 @@ Source{"" if len(rec["sources"]) == 1 else "s"}:
 
 
 def main():
+    ensure_pending_image()
     store = load_store()
     added = merge_store(store)
     ordered = sorted(store.values(), key=lambda r: r["published_at"], reverse=True)

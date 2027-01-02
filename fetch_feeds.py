@@ -2,10 +2,11 @@
 """Fetch Chhattisgarh news from the 11 source RSS feeds.
 
 For each feed this script downloads the RSS/Atom XML and extracts the
-full article text (no images). Feeds that only carry headlines or short
-descriptions are marked NEEDS_SCRAPE: for those, the corresponding
-article pages are webscraped to obtain the full text before a summary
-is written into seed_articles.py.
+full article text together with ONE image per article. Feeds that only
+carry headlines or short descriptions are marked NEEDS_SCRAPE: for
+those, the corresponding article pages are webscraped to obtain the
+full text and the lead image before a summary is written into
+seed_articles.py.
 
 Rules implemented:
   * No capping on the number of articles.
@@ -13,20 +14,32 @@ Rules implemented:
   * Articles already fetched previously (same source URL) are skipped.
   * Articles about the same exact news (same normalized headline) are
     merged: headline/date of the newer article kept, texts merged.
-  * Full text only, no images (HTML stripped).
+  * One image per article (RSS media:content / media:thumbnail /
+    enclosure / JSON-LD / og:image / first in-content <img>), stored
+    under images/ with the publisher credited as the image source.
   * Supports RSS 2.0, Atom, and HTML listing pages (Navpradesh).
 
 Usage:
   python3 fetch_feeds.py [--dump] [--json out.json] [--scrape]
-  --dump   print extracted items
-  --json   write fetched records to a JSON file
-  --scrape also webscrape article pages for feeds with short descriptions
+                         [--backfill-images] [--backfill-limit N]
+  --dump             print extracted items
+  --json             write fetched records to a JSON file
+  --scrape           also webscrape article pages for full text
+  --backfill-images  attach a lead image to every stored article in
+                     data/articles.jsonl that does not have one yet
+                     (run this on a machine with network access, e.g.
+                     the GitHub Actions workflow)
+  --backfill-limit   stop after N articles were given an image
 """
 
 import html as html_lib
 import json
+import os
 import re
 import sys
+import time
+import hashlib
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -51,8 +64,21 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; CG Sudhi/1.0)"}
 IST = timezone(timedelta(hours=5, minutes=30))
 MIN_TEXT_LEN = 200  # shorter than this -> needs webscrape
 STORE_FILE = "data/articles.jsonl"
+IMAGE_DIR = "images"
+MAX_IMAGE_BYTES = 3_000_000  # skip absurdly large files
+POLITE_DELAY = 0.8  # seconds between article-page requests
+
+# Images that are chrome, not news photography.
+IMG_SKIP = re.compile(
+    r"(logo|icon|sprite|favicon|avatar|placeholder|blank|pixel|1x1|spacer"
+    r"|share|whatsapp|facebook|twitter|telegram|ads?[-_/]|advert|banner[-_/]|default[-_/])",
+    re.I,
+)
 
 
+# --------------------------------------------------------------------------
+# store helpers
+# --------------------------------------------------------------------------
 def load_previously_fetched():
     """Load source URLs already fetched (to skip duplicates)."""
     seen = set()
@@ -113,8 +139,14 @@ def merge_same_news(items):
     return [groups[k] for k in order]
 
 
-def fetch(url):
-    req = urllib.request.Request(url, headers=HEADERS)
+# --------------------------------------------------------------------------
+# http
+# --------------------------------------------------------------------------
+def fetch(url, referer=None):
+    headers = dict(HEADERS)
+    if referer:
+        headers["Referer"] = referer
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
@@ -152,6 +184,136 @@ def parse_date(raw):
         return None
 
 
+# --------------------------------------------------------------------------
+# images
+# --------------------------------------------------------------------------
+def _clean_image_url(url, base_url):
+    """Resolve, validate and de-cruft an image URL. '' when unusable."""
+    if not url:
+        return ""
+    url = html_lib.unescape(url.strip().strip("'\""))
+    if url.startswith("//"):
+        url = "https:" + url
+    elif url.startswith("/"):
+        url = urllib.parse.urljoin(base_url, url)
+    if not url.startswith("http"):
+        return ""
+    if url.startswith("data:") or url.lower().endswith(".svg"):
+        return ""
+    if IMG_SKIP.search(url):
+        return ""
+    return url
+
+
+def image_from_xml(elem, base_url=""):
+    """Pick one image from an RSS/Atom item element."""
+    for el in elem.iter():
+        name = el.tag.rsplit("}", 1)[-1]
+        if name not in ("content", "thumbnail", "enclosure", "image", "link"):
+            continue
+        cand = el.get("url") or el.get("href") or ""
+        etype = (el.get("type") or "").lower()
+        medium = (el.get("medium") or "").lower()
+        if not cand:
+            continue
+        if medium == "image" or etype.startswith("image") or name in ("thumbnail", "image"):
+            url = _clean_image_url(cand, base_url)
+            if url:
+                return url
+    return ""
+
+
+def image_from_html(page_html, base_url):
+    """Pick the lead image of an article page."""
+    # 1. Open Graph / Twitter card — the publisher's own choice of lead image.
+    for pattern in (
+        r'<meta[^>]+property=["\']og:image(?::url)?["\'][^>]+content=["\']([^"\']+)',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image',
+        r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)',
+        r'<link[^>]+rel=["\']image_src["\'][^>]+href=["\']([^"\']+)',
+    ):
+        m = re.search(pattern, page_html, re.I)
+        if m:
+            url = _clean_image_url(m.group(1), base_url)
+            if url:
+                return url
+    # 2. JSON-LD image field.
+    for block in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', page_html, re.S | re.I):
+        m = re.search(r'"image"\s*:\s*(?:\{[^}]*"url"\s*:\s*)?"([^"]+)"', block)
+        if m:
+            url = _clean_image_url(m.group(1), base_url)
+            if url:
+                return url
+    # 3. First decent in-content <img>.
+    for m in re.finditer(r'<img[^>]+(?:data-src|data-original|src)=["\']([^"\']+)["\']', page_html, re.I):
+        url = _clean_image_url(m.group(1), base_url)
+        if url:
+            return url
+    return ""
+
+
+def download_image(url, referer=""):
+    """Download one image into images/ and return its site-relative path."""
+    os.makedirs(IMAGE_DIR, exist_ok=True)
+    ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower()
+    if ext not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        ext = ".jpg"
+    digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:16]
+    name = f"{digest}{ext}"
+    path = os.path.join(IMAGE_DIR, name)
+    if os.path.exists(path) and os.path.getsize(path) > 1024:
+        return f"{IMAGE_DIR}/{name}"
+    headers = dict(HEADERS)
+    headers["Accept"] = "image/avif,image/webp,image/png,image/jpeg,*/*"
+    if referer:
+        headers["Referer"] = referer
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            ctype = resp.headers.get("Content-Type", "")
+            if "image" not in ctype.lower():
+                return ""
+            data = resp.read(MAX_IMAGE_BYTES + 1)
+            if not data or len(data) > MAX_IMAGE_BYTES:
+                return ""
+    except Exception as exc:  # noqa: BLE001
+        print(f"  IMAGE ERROR {url}: {exc}")
+        return ""
+    with open(path, "wb") as fh:
+        fh.write(data)
+    return f"{IMAGE_DIR}/{name}"
+
+
+def attach_image(item, portal, article_url, rss_image=""):
+    """Store image fields on an item: local path, credit, credit link."""
+    remote = rss_image
+    if not remote:
+        try:
+            page_html = fetch(article_url, referer=portal_url(portal))
+            remote = image_from_html(page_html, article_url)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  SCRAPE IMAGE ERROR {article_url}: {exc}")
+            remote = ""
+    if not remote:
+        return False
+    local = download_image(remote, referer=article_url)
+    item["image"] = local or remote
+    item["image_url"] = remote
+    item["image_credit"] = portal
+    item["image_credit_url"] = article_url
+    return True
+
+
+def portal_url(portal):
+    for name, url, _mode in FEEDS:
+        if name == portal:
+            return url
+    return ""
+
+
+# --------------------------------------------------------------------------
+# feeds
+# --------------------------------------------------------------------------
 def _local(tag):
     return tag.rsplit("}", 1)[-1]
 
@@ -182,6 +344,7 @@ def parse_items(xml_text):
                 "link": link,
                 "pubDate": pub,
                 "description": strip_html(desc),
+                "image_url_feed": image_from_xml(elem, link),
             })
     return items
 
@@ -210,10 +373,10 @@ class _TextExtractor(HTMLParser):
             self._buf.append(data)
 
 
-def scrape_article(url):
+def scrape_article(url, portal=""):
     """Webscrape an article page for full text (no images)."""
     try:
-        page_html = fetch(url)
+        page_html = fetch(url, referer=portal_url(portal))
     except Exception as exc:  # noqa: BLE001
         return f"  SCRAPE ERROR {url}: {exc}"
     parser = _TextExtractor()
@@ -232,22 +395,87 @@ def parse_listing_page(page_html, base_url):
         if href.startswith("/"):
             href = base_url.rstrip("/") + href
         if href.startswith("http") and text:
-            links.append({"title": text, "link": href, "pubDate": "", "description": ""})
+            links.append({"title": text, "link": href, "pubDate": "", "description": "",
+                          "image_url_feed": ""})
     return links
 
 
+# --------------------------------------------------------------------------
+# image backfill for already published articles
+# --------------------------------------------------------------------------
+def backfill_images(limit=None):
+    """Give every stored article one image, crediting the publisher."""
+    if not os.path.exists(STORE_FILE):
+        print(f"no {STORE_FILE} to backfill")
+        return 0
+    records = []
+    with open(STORE_FILE, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+    records.sort(key=lambda r: r.get("published_at") or "", reverse=True)
+
+    filled = 0
+    missing = 0
+    for rec in records:
+        if rec.get("image") and os.path.exists(rec["image"]):
+            continue
+        if limit is not None and filled >= limit:
+            break
+        sources = rec.get("sources") or []
+        if not sources:
+            continue
+        src = sources[0]
+        item = {"image": ""}
+        ok = False
+        # Retry each source page until one yields an image.
+        for src in sources:
+            if attach_image(item, src.get("name", ""), src["url"]):
+                rec["image"] = item["image"]
+                rec["image_url"] = item.get("image_url", "")
+                rec["image_credit"] = item.get("image_credit", src.get("name", ""))
+                rec["image_credit_url"] = item.get("image_credit_url", src["url"])
+                filled += 1
+                ok = True
+                print(f"  image ok  {rec['id']}  {src.get('name','')}  ->  {rec['image']}")
+                break
+            time.sleep(POLITE_DELAY)
+        if not ok:
+            missing += 1
+            print(f"  no image  {rec['id']}  {sources[0].get('name','')}")
+
+    with open(STORE_FILE, "w", encoding="utf-8") as fh:
+        for rec in records:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(f"\nbackfill: {filled} images attached, {missing} without an image, {len(records)} records")
+    return filled
+
+
+# --------------------------------------------------------------------------
+# main
+# --------------------------------------------------------------------------
 def main():
     dump = "--dump" in sys.argv
     do_scrape = "--scrape" in sys.argv
     json_out = None
     if "--json" in sys.argv:
         json_out = sys.argv[sys.argv.index("--json") + 1]
+    backfill_limit = None
+    if "--backfill-limit" in sys.argv:
+        backfill_limit = int(sys.argv[sys.argv.index("--backfill-limit") + 1])
+
+    if "--backfill-images" in sys.argv:
+        backfill_images(backfill_limit)
+        if "--only-backfill" in sys.argv:
+            return
 
     cutoff = datetime.now(IST) - timedelta(hours=24)
     previously_fetched = load_previously_fetched()
     print(f"Previously fetched URLs: {len(previously_fetched)} (will be skipped)")
     all_records = []
     total_skipped = 0
+    feed_errors = []
 
     for name, url, mode in FEEDS:
         print(f"\n=== {name} ({mode}) ===\n{url}")
@@ -255,6 +483,7 @@ def main():
             raw = fetch(url)
         except Exception as exc:  # noqa: BLE001 - report and continue
             print(f"  ERROR: {exc}")
+            feed_errors.append(f"{name}: {exc}")
             continue
 
         # HTML listing page vs XML feed
@@ -279,7 +508,7 @@ def main():
             it["source"] = name
             it["needs_scrape"] = len(it["description"]) < MIN_TEXT_LEN or mode == "scrape"
             if do_scrape and it["needs_scrape"]:
-                it["full_text"] = scrape_article(it["link"])
+                it["full_text"] = scrape_article(it["link"], name)
             kept.append(it)
 
         total_skipped += skipped
@@ -297,7 +526,12 @@ def main():
         print(f"Merged same exact news: {before_merge} -> {len(all_records)}")
     all_records.sort(key=lambda r: r.get("published_at") or "", reverse=True)
     print(f"\nTotal within 24h: {len(all_records)} (no cap applied, {total_skipped} skipped as previously fetched)")
+    if feed_errors:
+        print(f"Feeds that could not be reached: {len(feed_errors)}")
+        for err in feed_errors:
+            print(f"  - {err}")
     if json_out:
+        os.makedirs(os.path.dirname(json_out) or ".", exist_ok=True)
         with open(json_out, "w", encoding="utf-8") as fh:
             json.dump(all_records, fh, ensure_ascii=False, indent=2)
         print(f"Wrote {json_out}")

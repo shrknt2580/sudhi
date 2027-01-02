@@ -48,6 +48,25 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 .site-footer li { margin: 4px 0; }
 .site-footer a { color: #1d4f91; }
 .footer-nav { margin-bottom: 8px; line-height: 1.8; }
+/* one image per article */
+.headline-list li.card { padding: 16px 4px; }
+.card-link { display: flex; gap: 16px; align-items: flex-start; text-decoration: none; color: inherit; }
+.card-thumb { flex: 0 0 186px; margin: 0; }
+.card-thumb img { display: block; width: 186px; height: 116px; object-fit: cover; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+.card-body { flex: 1 1 auto; min-width: 0; }
+.card-body .hl { display: block; color: #1d4f91; font-size: 1.25rem; line-height: 1.5; }
+.card-link:hover .hl { text-decoration: underline; }
+.img-credit { display: block; margin-top: 6px; font-size: .82rem; color: #7a6448; font-style: italic; }
+.img-credit a { color: #7a6448; }
+article figure.hero { margin: 0 0 20px; }
+article figure.hero img { display: block; width: 100%; height: auto; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+article figure.hero figcaption { margin-top: 7px; font-size: .85rem; color: #6b543a; font-style: italic; }
+article figure.hero figcaption a { color: #1d4f91; }
+@media (max-width: 560px) {
+  .card-link { display: block; }
+  .card-thumb { margin-bottom: 10px; }
+  .card-thumb img { width: 100%; height: auto; }
+}
 </style>
 </head>
 <body>
@@ -58,6 +77,7 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 </header>
 <main>
 <article>
+<figure class="hero"><img src="../images/pending.svg" alt="PM Modi Rojgar Mela 2027: नए साल में युवाओं की हुई बल्ले-बल्ले, PM मोदी ने दी बड़ी सौगात, 71 हजार युवाओं को नौकरी के साथ मिला करोड़ों का तोहफा!" referrerpolicy="no-referrer"><figcaption class="en">Image: CG Sudhi (image not available from source)</figcaption></figure>
 <h1 class="hi" lang="hi">PM Modi Rojgar Mela 2027: नए साल में युवाओं की हुई बल्ले-बल्ले, PM मोदी ने दी बड़ी सौगात, 71 हजार युवाओं को नौकरी के साथ मिला करोड़ों का तोहफा!</h1>
 <span class="pub-time en"><time datetime="2027-01-02T11:43:53+05:30">2 January 2027, 11:43 AM IST</time></span>
 <p class="summary hi" lang="hi">प्रधानमंत्री नरेंद्र मोदी ने 21वें रोजगार मेले के तहत वीडियो कॉन्फ्रेंसिंग से देशभर के 71 हजार से अधिक युवाओं को नियुक्ति पत्र वितरित किए और प्रधानमंत्री विकसित भारत रोजगार योजना के अंतर्गत करीब 3,900 करोड़ रुपये की प्रोत्साहन राशि जारी की। रायपुर के एम्स में आयोजित कार्यक्रम में केंद्रीय राज्य मंत्री तोखन साहू उपस्थित रहे और छत्तीसगढ़ के 161 युवाओं को डाक, रेलवे व सीआरपीएफ समेत केंद्रीय विभागों में नियुक्ति मिली। पीएम मोदी ने कहा कि ग्रुप-सी व ग्रुप-डी भर्तियों से इंटरव्यू समाप्त कर दिया गया है और योजना के 16 महीनों में 50 लाख नए रोजगार बने हैं।</p>

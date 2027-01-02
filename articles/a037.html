@@ -48,6 +48,25 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 .site-footer li { margin: 4px 0; }
 .site-footer a { color: #1d4f91; }
 .footer-nav { margin-bottom: 8px; line-height: 1.8; }
+/* one image per article */
+.headline-list li.card { padding: 16px 4px; }
+.card-link { display: flex; gap: 16px; align-items: flex-start; text-decoration: none; color: inherit; }
+.card-thumb { flex: 0 0 186px; margin: 0; }
+.card-thumb img { display: block; width: 186px; height: 116px; object-fit: cover; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+.card-body { flex: 1 1 auto; min-width: 0; }
+.card-body .hl { display: block; color: #1d4f91; font-size: 1.25rem; line-height: 1.5; }
+.card-link:hover .hl { text-decoration: underline; }
+.img-credit { display: block; margin-top: 6px; font-size: .82rem; color: #7a6448; font-style: italic; }
+.img-credit a { color: #7a6448; }
+article figure.hero { margin: 0 0 20px; }
+article figure.hero img { display: block; width: 100%; height: auto; border: 1px solid #d8c9a8; border-radius: 3px; background: #efe6d2; }
+article figure.hero figcaption { margin-top: 7px; font-size: .85rem; color: #6b543a; font-style: italic; }
+article figure.hero figcaption a { color: #1d4f91; }
+@media (max-width: 560px) {
+  .card-link { display: block; }
+  .card-thumb { margin-bottom: 10px; }
+  .card-thumb img { width: 100%; height: auto; }
+}
 </style>
 </head>
 <body>
@@ -58,6 +77,7 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 </header>
 <main>
 <article>
+<figure class="hero"><img src="../images/pending.svg" alt="भिलाई-चरोदा में आज मेयर सुजीत बघेल और पार्षद लेंगे शपथ:पूर्व CM भूपेश बघेल समेत कई बड़े कांग्रेस नेता हो सकते हैं शामिल" referrerpolicy="no-referrer"><figcaption class="en">Image: CG Sudhi (image not available from source)</figcaption></figure>
 <h1 class="hi" lang="hi">भिलाई-चरोदा में आज मेयर सुजीत बघेल और पार्षद लेंगे शपथ:पूर्व CM भूपेश बघेल समेत कई बड़े कांग्रेस नेता हो सकते हैं शामिल</h1>
 <span class="pub-time en"><time datetime="2027-01-02T08:24:39+05:30">2 January 2027, 08:24 AM IST</time></span>
 <p class="summary hi" lang="hi">दुर्ग जिले के नगरीय निकायों में नई परिषद के गठन की प्रक्रिया शुरू हो गई है। शनिवार को भिलाई-चरोदा नगर निगम के नवनिर्वाचित महापौर सुजीत बघेल और सभी पार्षद शपथ ग्रहण करेंगे, जिसमें पूर्व मुख्यमंत्री भूपेश बघेल समेत कांग्रेस के कई बड़े नेता शामिल हो सकते हैं। वहीं 4 जनवरी को भिलाई निगम में महापौर भोजराज सिन्हा व पार्षदों का शपथ समारोह मुख्यमंत्री विष्णुदेव साय की उपस्थिति में और रिसाली में नवनिर्वाचित महापौर पार्वती ढीढी का शपथ आयोजित होगा।</p>
