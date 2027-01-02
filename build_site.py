@@ -25,6 +25,7 @@ Rules:
     publisher the image came from.
 """
 
+import glob
 import html
 import json
 import os
@@ -35,6 +36,7 @@ from seed_articles import ARTICLES
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(ROOT, "data", "articles.jsonl")
+INCOMING_DIR = os.path.join(ROOT, "data", "incoming")
 ARTICLES_DIR = os.path.join(ROOT, "articles")
 
 ADSENSE = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9601105700237629"
@@ -102,6 +104,21 @@ article figure.hero figcaption a { color: #1d4f91; }
   .card-thumb img { width: 100%; height: auto; }
 }
 """
+
+
+def load_incoming():
+    """Curated batches from data/incoming/*.json (newest batch workflow)."""
+    records = []
+    for path in sorted(glob.glob(os.path.join(INCOMING_DIR, "*.json"))):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except Exception as exc:  # noqa: BLE001
+            print(f"incoming: could not read {path}: {exc}")
+            continue
+        if isinstance(data, list):
+            records.extend(data)
+    return records
 
 
 def load_store():
@@ -185,7 +202,7 @@ def merge_store(store):
     added = 0
     merged_count = 0
     skipped = 0
-    for rec in merge_same_news(ARTICLES):
+    for rec in merge_same_news(ARTICLES + load_incoming()):
         urls = [s["url"] for s in rec.get("sources", [])]
         if rec["id"] in store:
             skipped += 1
@@ -382,12 +399,26 @@ def main():
     ensure_pending_image()
     store = load_store()
     added = merge_store(store)
-    ordered = sorted(store.values(), key=lambda r: r["published_at"], reverse=True)
+    all_records = sorted(store.values(), key=lambda r: r["published_at"], reverse=True)
+
+    # Rule: an article without an image is not published. Records whose
+    # publisher image has not been retrieved yet stay in the store and go
+    # live on the first run that attaches one.
+    ordered = [r for r in all_records if (r.get("image") or "").startswith(("images/", "http"))]
+    withheld = [r for r in all_records if r not in ordered]
+    if withheld:
+        print(f"held back {len(withheld)} article(s) with no image: "
+              f"{', '.join(r['id'] for r in withheld)}")
 
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(homepage(ordered))
 
     os.makedirs(ARTICLES_DIR, exist_ok=True)
+    live_ids = {r["id"] for r in ordered}
+    for stale in glob.glob(os.path.join(ARTICLES_DIR, "*.html")):
+        if os.path.splitext(os.path.basename(stale))[0] not in live_ids:
+            os.remove(stale)
+            print(f"removed stale page {os.path.basename(stale)}")
     for pos, rec in enumerate(ordered):
         newer = ordered[pos - 1] if pos > 0 else None        # published later
         older = ordered[pos + 1] if pos < len(ordered) - 1 else None  # published earlier
