@@ -1,46 +1,30 @@
-  image ok  a051  Lalluram  ->  images/457ec49df4565e11.jpg
-  image ok  a052  Nai Dunia  ->  images/946f1455903f8cb9.jpg
-  image ok  a053  Haribhoomi  ->  images/7de7ed0a95bbcf89.webp
-  image ok  a054  IBC24  ->  images/81dd728012682ea3.jpg
-  image ok  a055  Lalluram  ->  images/2eac4ebc709781ad.jpg
-  image ok  a056  Lalluram  ->  images/f0b5b1a120c5ebe1.jpg
-  image ok  a057  Bansal News  ->  images/9c33c4606b01431b.jpg
-  image ok  a058  Nai Dunia  ->  images/92c733fc6d8eea02.jpg
-  image ok  a059  Vistaar News  ->  images/2fbcc4676950fcc0.webp
-  image ok  a060  Nai Dunia  ->  images/e5ba8ab17f377db7.jpg
-  image ok  a061  Nai Dunia  ->  images/55f8d95411730097.jpg
-  image ok  a062  Nai Dunia  ->  images/5cb7b05dd2c5299d.jpg
-  image ok  a063  IBC24  ->  images/7dd4b81fd5e6f950.jpg
-  image ok  a064  Bansal News  ->  images/e954ea2b621bc801.png
-  image ok  a065  Haribhoomi  ->  images/2112c329ffec44a8.webp
-  image ok  a066  Lalluram  ->  images/0e69213e2124d4fd.jpg
-  image ok  a067  Nai Dunia  ->  images/3708f3665ac24ed2.jpg
-  image ok  a068  Haribhoomi  ->  images/cecd0f015a328e07.webp
-  image ok  a069  Nai Dunia  ->  images/9590c3972c571c05.jpg
-  image ok  a070  Nai Dunia  ->  images/992c6f062f7da076.jpg
-  image ok  a071  Haribhoomi  ->  images/42b7c1ea41f8c5b6.webp
-  image ok  a072  Lalluram  ->  images/35e6d183e2f09979.jpg
-  image ok  a073  Bansal News  ->  images/648b4c97a6d20e5a.png
-  image ok  a074  Haribhoomi  ->  images/f8bccc6e0b710ada.webp
-  image ok  a075  Navbharat Times  ->  images/f9c51ceab85b6589.jpg
-  image ok  a076  IBC24  ->  images/91b9d64ceefd0424.jpg
-  image ok  a077  Bansal News  ->  images/d55f07ee5d2c3a18.png
-  image ok  a078  Lalluram  ->  images/9e682711d4c111d5.jpg
-  image ok  a079  Bansal News  ->  images/d4c1ddf283c4a11f.jpeg
-  image ok  a080  Haribhoomi  ->  images/6044997d0c833017.webp
-  image ok  a081  Vistaar News  ->  images/059eb900682ee61f.webp
-  image ok  a082  Lalluram  ->  images/bc9adffa79c48730.jpg
-  image ok  a083  Lalluram  ->  images/c3cd3dbb49867e76.jpg
-  image ok  a084  Nai Dunia  ->  images/6555abeefe655d2c.jpg
-  image ok  a085  Haribhoomi  ->  images/ceff877b619a5a2a.webp
-  image ok  a086  Nai Dunia  ->  images/fff1d828713d5db5.jpg
+  image ok  a087  Nai Dunia  ->  images/589f88376acf2d4f.jpg
+  image ok  a088  IBC24  ->  images/d1ac6c9dc0789f78.jpg
+  image ok  a090  Haribhoomi  ->  images/b53b48ba45e1cbdd.webp
+  image ok  a091  Haribhoomi  ->  images/c0be13f560fcb62d.webp
+  image ok  a092  Haribhoomi  ->  images/423afc3972a90b59.webp
+  image ok  a093  Haribhoomi  ->  images/ca473de80a085202.webp
+  image ok  a089  Haribhoomi  ->  images/4f3ee7bef9855190.webp
+  image ok  a094  Vistaar News  ->  images/1cb2eb626c54a9f7.webp
+  image ok  a099  Bansal News  ->  images/248be178cfe7d3a4.png
+  image ok  a100  Bansal News  ->  images/381382a625842ac8.png
+  image ok  a095  Nai Dunia  ->  images/edb74dc6862739a4.jpg
+  image ok  a096  Amar Ujala  ->  images/2a7ffb40839aee9c.jpeg
+  image ok  a097  Amar Ujala  ->  images/247f26783d0bd240.jpeg
+  image ok  a098  Bansal News  ->  images/fa9306935cf12fbd.png
+  image ok  a101  Bansal News  ->  images/f07a051d6a624102.png
+  image ok  a102  Nai Dunia  ->  images/dabb699f452100c5.jpg
+  image ok  a103  IBC24  ->  images/65652cb6e2fa0e43.jpg
+  image ok  a104  Nai Dunia  ->  images/cde0e91a526648c8.jpg
+  image ok  a105  Nai Dunia  ->  images/17dac84c6c72abda.jpg
+  image ok  a106  Amar Ujala  ->  images/20a0e9529896f610.jpeg
 
-backfill: 36 images attached, 0 without an image, 80 records
-Previously fetched URLs: 105 (will be skipped)
+backfill: 20 images attached, 0 without an image, 99 records
+Previously fetched URLs: 128 (will be skipped)
 
 === Haribhoomi (full-text) ===
 https://www.haribhoomi.com/state-local/chhattishgarh/feed/
-  50 items, 7 within 24h (10 skipped as already fetched)
+  50 items, 1 within 24h (16 skipped as already fetched)
 
 === Dainik Bhaskar (scrape) ===
 https://www.bhaskar.com/rss-v1--category-1741.xml
@@ -48,7 +32,7 @@ https://www.bhaskar.com/rss-v1--category-1741.xml
 
 === IBC24 (full-text) ===
 https://www.ibc24.in/state/chhattisgarh/feed
-  60 items, 8 within 24h (5 skipped as already fetched)
+  60 items, 4 within 24h (9 skipped as already fetched)
 
 === Patrika (scrape) ===
 https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
@@ -58,15 +42,15 @@ https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
 
 === Nai Dunia (scrape) ===
 https://rss.jagran.com/naidunia/chhattisgarh.xml
-  50 items, 27 within 24h (21 skipped as already fetched)
+  50 items, 22 within 24h (26 skipped as already fetched)
 
 === Navbharat Times (scrape) ===
 https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml
-  50 items, 1 within 24h (8 skipped as already fetched)
+  50 items, 0 within 24h (9 skipped as already fetched)
 
 === Bansal News (full-text) ===
 https://bansalnews.com/rss/categories/chhattisgarh
-  20 items, 13 within 24h (7 skipped as already fetched)
+  20 items, 7 within 24h (13 skipped as already fetched)
 
 === Lalluram (scrape) ===
 https://lalluram.com/chhattisgarh-news/feed/
@@ -74,22 +58,22 @@ https://lalluram.com/chhattisgarh-news/feed/
 
 === Vistaar News (full-text) ===
 https://vistaarnews.com/category/chhattisgarh/feed/
-  10 items, 4 within 24h (6 skipped as already fetched)
+  10 items, 1 within 24h (9 skipped as already fetched)
 
 === Navpradesh (full-text) ===
 https://navpradesh.com/chhattisgarh/
-  64 items, 57 within 24h (7 skipped as already fetched)
+  64 items, 64 within 24h (0 skipped as already fetched)
 
 === Amar Ujala (scrape) ===
 https://www.amarujala.com/rss/chhattisgarh.xml
-  40 items, 10 within 24h (10 skipped as already fetched)
-Merged same exact news: 128 -> 108
+  40 items, 8 within 24h (12 skipped as already fetched)
+Merged same exact news: 108 -> 80
 
-Total within 24h: 108 (no cap applied, 84 skipped as previously fetched)
+Total within 24h: 80 (no cap applied, 104 skipped as previously fetched)
 Feeds that could not be reached: 1
   - Dainik Bhaskar: HTTP Error 403: Forbidden
 Wrote /home/runner/work/_temp/latest-fetch.json
 
-backfill: 0 images attached, 0 without an image, 80 records
-merge: +0 new, 0 merged (same news), 80 skipped (already fetched)
-store: 80 articles (+0 new), all on the homepage
+backfill: 0 images attached, 0 without an image, 99 records
+merge: +0 new, 0 merged (same news), 99 skipped (already fetched)
+store: 99 articles (+0 new), all on the homepage
