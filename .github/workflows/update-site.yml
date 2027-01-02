@@ -16,6 +16,11 @@ on:
   schedule:
     - cron: "17 * * * *"   # hourly, at :17
   workflow_dispatch:
+    inputs:
+      debug_url:
+        description: "Optional article URL to diagnose (prints status, content-type and what image markup is present)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -35,6 +40,37 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Diagnose a single article URL
+        if: ${{ inputs.debug_url != '' }}
+        env:
+          DEBUG_URL: ${{ inputs.debug_url }}
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.request
+          url = os.environ["DEBUG_URL"]
+          req = urllib.request.Request(url, headers={
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/122.0 Safari/537.36",
+              "Accept-Language": "hi-IN,hi;q=0.9,en;q=0.8",
+          })
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  body = r.read(400000).decode("utf-8", errors="replace")
+                  print("status:", r.status, "| content-type:", r.headers.get("Content-Type"),
+                        "| bytes:", len(body))
+          except Exception as exc:
+              print("REQUEST FAILED:", type(exc).__name__, exc)
+              raise SystemExit(0)
+          for label, pat in [
+              ("og:image", r'<meta[^>]+og:image[^>]+>'),
+              ("twitter:image", r'<meta[^>]+twitter:image[^>]+>'),
+              ("ld+json", r'<script[^>]+ld\+json[^>]*>.{0,300}'),
+              ("first img", r'<img[^>]+>'),
+          ]:
+              m = re.search(pat, body, re.S | re.I)
+              print(f"{label}: {m.group(0)[:300] if m else 'NONE'}")
+          PY
 
       - name: Attach one image per article and fetch the last 24 hours of feeds
         run: |
