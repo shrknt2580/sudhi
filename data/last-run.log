@@ -1,0 +1,65 @@
+  SCRAPE IMAGE ERROR https://www.bhaskar.com/local/chhattisgarh/bemetara/news/bemetara-saja-police-seize-illegal-liquor-bike-arrest-accused-140173259.html: HTTP Error 403: Forbidden
+  no image  a003  Dainik Bhaskar
+  SCRAPE IMAGE ERROR https://www.bhaskar.com/local/chhattisgarh/ambikapur/news/surguja-weather-update-temperature-drop-mainpat-cold-wave-chhattisgarh-140172554.html: HTTP Error 403: Forbidden
+  no image  a022  Dainik Bhaskar
+  SCRAPE IMAGE ERROR https://www.bhaskar.com/g/local/chhattisgarh/raipur/news/chhattisgarh-ips-promotion-kalluri-gupta-vivekanand-naxal-operation-140172089.html: HTTP Error 403: Forbidden
+  no image  a033  Dainik Bhaskar
+  SCRAPE IMAGE ERROR https://www.bhaskar.com/g/local/chhattisgarh/durg-bhilai/news/bhilai-risali-mayor-swearing-in-ceremony-cm-vishnudev-bhupesh-baghel-140171638.html: HTTP Error 403: Forbidden
+  no image  a037  Dainik Bhaskar
+  SCRAPE IMAGE ERROR https://www.bhaskar.com/g/local/chhattisgarh/durg-bhilai/news/durg-chhattisgarh-khel-mahotsav-traditional-sports-competition-list-140171601.html: HTTP Error 403: Forbidden
+  no image  a038  Dainik Bhaskar
+  SCRAPE IMAGE ERROR https://www.bhaskar.com/local/chhattisgarh/raipur/news/chhattisgarh-weather-update-temperature-drop-cold-wave-forecast-2026-140171584.html: HTTP Error 403: Forbidden
+  no image  a039  Dainik Bhaskar
+
+backfill: 0 images attached, 6 without an image, 50 records
+Previously fetched URLs: 70 (will be skipped)
+
+=== Haribhoomi (full-text) ===
+https://www.haribhoomi.com/state-local/chhattishgarh/feed/
+  50 items, 13 within 24h (3 skipped as already fetched)
+
+=== Dainik Bhaskar (scrape) ===
+https://www.bhaskar.com/rss-v1--category-1741.xml
+  ERROR: HTTP Error 403: Forbidden
+
+=== IBC24 (full-text) ===
+https://www.ibc24.in/state/chhattisgarh/feed
+  60 items, 10 within 24h (2 skipped as already fetched)
+
+=== Patrika (scrape) ===
+https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
+  0 items, 0 within 24h (0 skipped as already fetched)
+
+=== Nai Dunia (scrape) ===
+https://rss.jagran.com/naidunia/chhattisgarh.xml
+  50 items, 39 within 24h (10 skipped as already fetched)
+
+=== Navbharat Times (scrape) ===
+https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml
+  50 items, 2 within 24h (7 skipped as already fetched)
+
+=== Bansal News (full-text) ===
+https://bansalnews.com/rss/categories/chhattisgarh
+  20 items, 18 within 24h (2 skipped as already fetched)
+
+=== Lalluram (scrape) ===
+https://lalluram.com/chhattisgarh-news/feed/
+  10 items, 9 within 24h (1 skipped as already fetched)
+
+=== Vistaar News (full-text) ===
+https://vistaarnews.com/category/chhattisgarh/feed/
+  10 items, 8 within 24h (2 skipped as already fetched)
+
+=== Navpradesh (full-text) ===
+https://navpradesh.com/chhattisgarh/
+  64 items, 64 within 24h (0 skipped as already fetched)
+
+=== Amar Ujala (scrape) ===
+https://www.amarujala.com/rss/chhattisgarh.xml
+  40 items, 10 within 24h (10 skipped as already fetched)
+Merged same exact news: 173 -> 145
+
+Total within 24h: 145 (no cap applied, 37 skipped as previously fetched)
+Feeds that could not be reached: 1
+  - Dainik Bhaskar: HTTP Error 403: Forbidden
+Wrote /home/runner/work/_temp/latest-fetch.json
