@@ -412,45 +412,6 @@ ARTICLES = [
         ]
     },
     {
-        "id": "a028",
-        "published_at": "2027-01-02T08:40:59+05:30",
-        "headline_hi": "रायपुर में रेल हादसा, मालगाड़ी के इंजन समेत 3 डिब्बे पटरी से उतरे, रायपुर-दुर्ग रेलखंड पर कई ट्रेनें प्रभावित",
-        "summary_hi": "शनिवार सुबह करीब 5 बजे रायपुर-दुर्ग रेलखंड पर सरोना बाईपास के पास एक मालगाड़ी के दो इंजन समेत तीन डिब्बे पटरी से उतर गए। प्रारंभिक जानकारी के अनुसार मालगाड़ी रेड सिग्नल पार करने के दौरान हादसे का शिकार हुई और डब्ल्यूएजी-12 इंजन समेत कई डिब्बे पटरी से उतरे; हादसे में किसी के हताहत होने की जानकारी नहीं मिली है। घटना बाइपास लाइन पर हुई, जिससे मुंबई-हावड़ा मुख्य मार्ग का परिचालन प्रभावित नहीं हुआ, हालांकि कई ट्रेनें देरी से चलीं और रेलवे ने राहत व ट्रैक बहाली का काम शुरू कर दिया है। रायपुर रेल मंडल के डीआरएम मौके पर पहुंचकर स्थिति का जायजा ले रहे हैं।",
-        "summary_en": "At around 5 am on Saturday, three wagons along with the engines of a goods train derailed near the Sarona bypass on the Raipur–Durg section. Preliminary information suggests the train passed a red signal before the accident, in which a WAG-12 locomotive and several wagons came off the tracks; no casualties have been reported. Because the incident occurred on the bypass line, the main Mumbai–Howrah route was not blocked, though several trains were delayed and railway teams began restoration work. The Divisional Railway Manager of Raipur visited the site to assess the situation.",
-        "sources": [
-            {
-                "name": "Lalluram",
-                "url": "https://lalluram.com/raipur-train-derailment-3-wagons-of-a-goods-train-derail-rail-traffic-on-mumbai-howrah-route-affected/",
-                "published_at": "2027-01-02T08:40:59+05:30"
-            },
-            {
-                "name": "Dainik Bhaskar",
-                "url": "https://www.bhaskar.com/g/local/chhattisgarh/raipur/news/raipur-sarona-train-derailment-mumbai-howrah-route-disrupted-140171940.html",
-                "published_at": "2027-01-02T09:19:18+05:30"
-            },
-            {
-                "name": "Navpradesh",
-                "url": "https://navpradesh.com/several-wagons-along-with-two-locomotives-of-a-freight-train-derailed-on-the-sarona-bypass-rail-operations-affected/",
-                "published_at": "2027-01-02T09:31:32+05:30"
-            },
-            {
-                "name": "Amar Ujala",
-                "url": "https://www.amarujala.com/chhattisgarh/raipur-goods-train-derail-several-trains-delayed-rail-traffic-on-mumbai-howrah-route-affected-2027-01-02",
-                "published_at": "2027-01-02T09:34:42+05:30"
-            },
-            {
-                "name": "Nai Dunia",
-                "url": "https://www.naidunia.com/chhattisgarh/raipur-goods-train-wagon-derails-near-sarona-station-cg-several-trains-affected-indian-railways-8488032",
-                "published_at": "2027-01-02T10:19:07+05:30"
-            },
-            {
-                "name": "Patrika",
-                "url": "https://www.patrika.com/raipur-news/raipur-sarona-goods-train-engine-derailed-rail-traffic-21401267",
-                "published_at": "2027-01-02T09:00:00+05:30"
-            }
-        ]
-    },
-    {
         "id": "a029",
         "published_at": "2027-01-02T10:17:29+05:30",
         "headline_hi": "रायपुर-भिलाई में सांस लेना मुश्किल! AQI 300 के पार, छत्तीसगढ़ में 60% प्रदूषण फैला रहे उद्योग",
