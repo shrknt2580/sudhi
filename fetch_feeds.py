@@ -61,6 +61,7 @@ FEEDS = [
     ("Amar Ujala", "https://www.amarujala.com/rss/chhattisgarh.xml", "scrape"),
 ]
 
+IST = timezone(timedelta(hours=5, minutes=30))
 MIN_TEXT_LEN = 200  # shorter than this -> needs webscrape
 STORE_FILE = "data/articles.jsonl"
 IMAGE_DIR = "images"
