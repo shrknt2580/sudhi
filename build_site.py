@@ -5,7 +5,7 @@ Reads curated article records from seed_articles.py, merges them into
 data/articles.jsonl in an append-only fashion (previously published
 articles are never deleted), and renders:
 
-  * index.html, page-2.html, ...  -- homepage, newest first, 25 per page
+  * index.html                     -- homepage, newest first, all articles
   * articles/<id>.html             -- one page per article
 
 Every page carries the AdSense snippets in <head>, the centered
@@ -23,7 +23,6 @@ from seed_articles import ARTICLES
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(ROOT, "data", "articles.jsonl")
 ARTICLES_DIR = os.path.join(ROOT, "articles")
-PAGE_SIZE = 25
 
 ADSENSE = """<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9601105700237629"
      crossorigin="anonymous"></script>
@@ -58,10 +57,6 @@ body {
 .headline-list a { color: #1d4f91; text-decoration: none; font-size: 1.25rem; line-height: 1.5; }
 .headline-list a:hover { text-decoration: underline; }
 .pub-time { display: block; margin-top: 4px; font-size: .95rem; color: #6b543a; }
-.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 28px; }
-.pager a, .pager .disabled { padding: 8px 16px; border: 1px solid #8a6d3b; border-radius: 4px; color: #1d4f91; text-decoration: none; background: rgba(255,255,255,.45); }
-.pager .disabled { color: #9a8a74; border-color: #c9b896; }
-.pager .page-info { font-size: .95rem; color: #6b543a; }
 article h1 { font-size: 1.9rem; line-height: 1.45; margin: 8px 0 6px; }
 article .pub-time { margin-bottom: 18px; }
 article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
@@ -135,33 +130,17 @@ def page(title, body):
 """
 
 
-def homepage(pages, page_no):
-    total = len(pages)
-    items = pages[page_no - 1]
+def homepage(items):
     lis = []
     for rec in items:
         lis.append(
             f'<li><a class="hi" lang="hi" href="articles/{rec["id"]}.html">{esc(rec["headline_hi"])}</a>'
             f'<span class="pub-time en"><time datetime="{rec["published_at"]}">{fmt_time(rec["published_at"])}</time></span></li>'
         )
-    prev_link = (
-        f'<a href="index.html">← Previous</a>' if page_no == 2
-        else f'<a href="page-{page_no - 1}.html">← Previous</a>' if page_no > 2
-        else '<span class="disabled">← Previous</span>'
-    )
-    next_link = (
-        f'<a href="page-{page_no + 1}.html">Next →</a>' if page_no < total
-        else '<span class="disabled">Next →</span>'
-    )
     body = f"""<main>
 <ul class="headline-list">
 {chr(10).join(lis)}
 </ul>
-<nav class="pager" aria-label="Homepage pages">
-{prev_link}
-<span class="page-info en">Page {page_no} of {total}</span>
-{next_link}
-</nav>
 </main>
 <footer class="site-footer en">CG Sudhi — Chhattisgarh news, decluttered.</footer>"""
     return page("CG Sudhi", body)
@@ -206,11 +185,8 @@ def main():
     added = merge_store(store)
     ordered = sorted(store.values(), key=lambda r: r["published_at"], reverse=True)
 
-    pages = [ordered[i:i + PAGE_SIZE] for i in range(0, len(ordered), PAGE_SIZE)]
-    for idx, chunk in enumerate(pages, start=1):
-        name = "index.html" if idx == 1 else f"page-{idx}.html"
-        with open(os.path.join(ROOT, name), "w", encoding="utf-8") as fh:
-            fh.write(homepage(pages, idx))
+    with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(homepage(ordered))
 
     os.makedirs(ARTICLES_DIR, exist_ok=True)
     for pos, rec in enumerate(ordered):
@@ -219,7 +195,7 @@ def main():
         with open(os.path.join(ARTICLES_DIR, f"{rec['id']}.html"), "w", encoding="utf-8") as fh:
             fh.write(article_page(rec, newer, older))
 
-    print(f"store: {len(store)} articles (+{added} new), {len(pages)} homepage page(s)")
+    print(f"store: {len(store)} articles (+{added} new), all on the homepage")
 
 
 if __name__ == "__main__":
