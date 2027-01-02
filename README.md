@@ -8,8 +8,9 @@ Daily Chhattisgarh news digest published at <https://cgsudhi.in/>
 
 - Masthead centred at the top: **CG Sudhi**
 - Typography: Times New Roman for English, Nirmala for Hindi.
-- Newsprint-paper texture background (`#F5F2E8`); every piece of text, including
-  headlines and links, is newsprint black (`#1C1A17`).
+- Warm white paper background (`#f8f3e6`) with a soft aged-edge vignette and a
+  fine SVG-generated grain, fixed so text scrolls over the paper; every piece of
+  text, including headlines and links, is newsprint black (`#1C1A17`).
 - Device-responsive layout (mobile-first, with tablet and desktop breakpoints).
 - Google AdSense loader (`ca-pub-9601105700237629`) inside `<head>` on the
   homepage and every article page.
