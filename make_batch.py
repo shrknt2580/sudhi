@@ -10,6 +10,7 @@ Usage:
   python3 make_batch.py --batch 1         # write data/incoming/batch-1.json
 """
 
+import hashlib
 import json
 import os
 import sys
@@ -180,6 +181,29 @@ SKIP = {
 }
 
 
+def key_for(link):
+    """Stable short key for an item, so batches never depend on position."""
+    return hashlib.sha1(link.encode("utf-8")).hexdigest()[:6]
+
+
+def published_links():
+    """Source URLs already live or waiting in the store / incoming batches."""
+    links = set()
+    store = os.path.join(ROOT, "data", "articles.jsonl")
+    if os.path.exists(store):
+        with open(store, encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    for src in json.loads(line).get("sources", []):
+                        links.add(src.get("url"))
+    for path in sorted(__import__("glob").glob(os.path.join(INCOMING, "*.json"))):
+        with open(path, encoding="utf-8") as fh:
+            for rec in json.load(fh):
+                for src in rec.get("sources", []):
+                    links.add(src.get("url"))
+    return links
+
+
 def dated_items():
     with open(FETCHED, encoding="utf-8") as fh:
         items = [i for i in json.load(fh) if i.get("published_at")]
@@ -187,20 +211,42 @@ def dated_items():
     return items
 
 
-def make(batch_no, first_id=51):
+def load_spec(path):
+    """Load a batch spec module: SUMMARIES / MERGE / SKIP."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("batch_spec", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.SUMMARIES, getattr(mod, "MERGE", {}), getattr(mod, "SKIP", {})
+
+
+def make(batch_no, first_id=51, spec_path=None):
     items = dated_items()
+    by_key = {key_for(i["link"]): i for i in items}
+    summaries, merge, skip = SUMMARIES, MERGE, SKIP
+    if spec_path:
+        summaries, merge, skip = load_spec(spec_path)
     records = []
     n = first_id
-    for idx in sorted(SUMMARIES):
-        if idx in SKIP:
-            print(f"  skip [{idx}] {SKIP[idx]}")
+    for key in list(summaries):
+        if isinstance(key, int):
+            item = items[key - 1]
+            key = key_for(item["link"])
+        else:
+            item = by_key.get(key)
+            if item is None:
+                print(f"  WARN key {key} no longer in the feed window, skipped")
+                continue
+        key = key_for(item["link"])
+        if key in skip:
+            print(f"  skip {key} {skip[key]}")
             continue
-        item = items[idx - 1]
         sources = [{"name": item["source"], "url": item["link"]}]
-        for other in MERGE.get(idx, []):
-            o = items[other - 1]
-            sources.append({"name": o["source"], "url": o["link"]})
-        hi, en = SUMMARIES[idx]
+        for other in merge.get(key, []):
+            o = by_key.get(other) if isinstance(other, str) else items[other - 1]
+            if o:
+                sources.append({"name": o["source"], "url": o["link"]})
+        hi, en = summaries[key if key in summaries else idx]
         records.append({
             "id": f"a{n:03d}",
             "headline_hi": item["title"],
@@ -217,11 +263,19 @@ def make(batch_no, first_id=51):
     print(f"wrote {path}: {len(records)} records ({n - first_id} ids, a{first_id:03d}-a{n - 1:03d})")
 
 
-def show():
+def show(pending_only=True):
     items = dated_items()
+    done = published_links() if pending_only else set()
+    shown = 0
     for n, item in enumerate(items, 1):
-        print(f"[{n}] {item['source']} | {item['published_at'][:16]} | "
-              f"img={'Y' if item.get('image_url_feed') else 'n'} | {item['title'][:110]}")
+        if item["link"] in done:
+            continue
+        shown += 1
+        print(f"key {key_for(item['link'])} | {item['source']} | {item['published_at'][:16]} | "
+              f"img={'Y' if item.get('image_url_feed') else 'n'}")
+        print(f"  T: {item['title'][:180]}")
+        print(f"  D: {(item.get('description') or '')[:230]}")
+    print(f"-- {shown} dated items still unpublished --")
 
 
 if __name__ == "__main__":
@@ -234,4 +288,7 @@ if __name__ == "__main__":
         first = 51
         if "--first-id" in sys.argv:
             first = int(sys.argv[sys.argv.index("--first-id") + 1])
-        make(batch, first)
+        spec = None
+        if "--spec" in sys.argv:
+            spec = sys.argv[sys.argv.index("--spec") + 1]
+        make(batch, first, spec)
