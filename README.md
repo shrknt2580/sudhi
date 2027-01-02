@@ -1,7 +1,7 @@
 # CG Sudhi
 
-Chhattisgarh news, decluttered. Homepage lists full Hindi headlines newest
-first (25 per page) with original publish date/time; each headline links to an
+Chhattisgarh news, decluttered. The homepage lists every article's full Hindi
+headline newest first with original publish date/time; each headline links to an
 article page with a one-paragraph summary in Hindi followed by English, plus
 previous/next navigation and links to the source pages.
 
