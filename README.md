@@ -19,6 +19,9 @@ feeds, webscraping the article pages for feeds that only carry headlines.
 - `data/articles.jsonl` — append-only article store, one JSON object per line,
   newest first.
 - `articles/` — one HTML page per article.
+- `about.html`, `contact.html`, `privacy-policy.html`, `disclaimer.html` —
+  static pages at the site root, linked from the footer of every page.
+  Maintained by hand; `build_site.py` does not regenerate them.
 
 ## Build
 

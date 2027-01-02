@@ -11,6 +11,9 @@ articles are never deleted), and renders:
 Every page carries the AdSense snippets in <head>, the centered
 "CG Sudhi" / "Chhattisgarh News Decluttered" header, the warm paper
 background, and Times New Roman (English) / Nirmala (Hindi) typography.
+Every page footer links to the static pages at the site root
+(about.html, contact.html, privacy-policy.html, disclaimer.html);
+those four files are maintained by hand and are not regenerated here.
 
 Rules:
   * Articles already fetched (same source URL) are skipped.
@@ -75,6 +78,7 @@ article .summary { font-size: 1.15rem; line-height: 1.75; text-align: justify; }
 .site-footer ul { list-style: none; padding: 0; margin: 8px 0 0; }
 .site-footer li { margin: 4px 0; }
 .site-footer a { color: #1d4f91; }
+.footer-nav { margin-bottom: 8px; line-height: 1.8; }
 """
 
 
@@ -222,6 +226,22 @@ def page(title, body, home_href="index.html"):
 """
 
 
+def footer_nav(prefix=""):
+    """Footer navigation to the static pages.
+
+    prefix is "" for pages at the site root and "../" for article
+    pages inside articles/.
+    """
+    return (
+        f'<nav class="footer-nav" aria-label="Footer">'
+        f'<a href="{prefix}index.html">Home</a> · '
+        f'<a href="{prefix}about.html">About</a> · '
+        f'<a href="{prefix}contact.html">Contact</a> · '
+        f'<a href="{prefix}privacy-policy.html">Privacy Policy</a> · '
+        f'<a href="{prefix}disclaimer.html">Disclaimer</a></nav>'
+    )
+
+
 def homepage(items):
     lis = []
     for rec in items:
@@ -234,7 +254,10 @@ def homepage(items):
 {chr(10).join(lis)}
 </ul>
 </main>
-<footer class="site-footer en">CG Sudhi — Chhattisgarh news, decluttered.</footer>"""
+<footer class="site-footer en">
+{footer_nav()}
+<p>CG Sudhi — Chhattisgarh news, decluttered.<br>© 2027 CG Sudhi.</p>
+</footer>"""
     return page("CG Sudhi", body)
 
 
@@ -265,10 +288,12 @@ def article_page(rec, newer, older):
 </nav>
 </main>
 <footer class="site-footer en">
+{footer_nav("../")}
 Source{"" if len(rec["sources"]) == 1 else "s"}:
 <ul>
 {sources}
 </ul>
+<p>© 2027 CG Sudhi.</p>
 </footer>"""
     return page(f"{rec['headline_hi']} | CG Sudhi", body, home_href="../index.html")
 
