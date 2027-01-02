@@ -86,6 +86,15 @@ jobs:
         run: |
           python3 fetch_feeds.py --backfill-images \
             --json "$RUNNER_TEMP/latest-fetch.json" 2>&1 | tee -a data/last-run.log "$RUNNER_TEMP/fetch.log"
+          # keep the 24-hour window in the repo so summaries can be written
+          [ -f "$RUNNER_TEMP/latest-fetch.json" ] && cp "$RUNNER_TEMP/latest-fetch.json" data/fetched.json
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("data/fetched.json")
+          if p.exists():
+              items = json.loads(p.read_text(encoding="utf-8"))
+              print(f"data/fetched.json: {len(items)} items awaiting a Hindi + English summary")
+          PY
 
       - name: Report new articles for review
         if: always()
