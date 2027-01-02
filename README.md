@@ -17,32 +17,44 @@ Daily Chhattisgarh news digest published at <https://cgsudhi.in/>
 - The masthead title is a link back to <https://shrknt2580.github.io/sudhi/>.
 - Homepage-only sub-heading: "The most decluttered and unbaised news curation
   exclusive to Chhattisgarh State".
-- Plain serially numbered, clickable headline list on the homepage, no images anywhere.
-- The edition is ordered by how many Chhattisgarh feeds carry each story; neither
-  the ranking nor its criterion is ever shown on the site.
-- Each article page shows the original publication date and time directly below
-  the headline, and ends with **Previous Article** / **Next Article** buttons that
-  follow the homepage order (the first and last stories show the inactive side).
-- Each article page presents exactly one Hindi summary paragraph first, one
-  English summary paragraph next, and then the full report.
+- Plain serially numbered, clickable **Hindi** headline list on the homepage,
+  in full, ordered chronologically new to old, with the original publication
+  date and time under each headline. No images anywhere.
+- Similar reports across feeds are clubbed into one main article; its date/time
+  is the earliest publication among the clubbed feeds, and every clubbed source
+  is linked in the article footer.
+- Each article page shows the headline as its header with the original
+  publication date and time directly below it, and contains only a summary:
+  exactly one Hindi summary paragraph first, then one English summary paragraph.
+- Each article page ends with **Previous Article** / **Next Article** buttons
+  that follow the homepage order (the first and last stories show the inactive
+  side).
 - Article footers contain only hyperlinked source articles.
-- Stories older than 24 hours are removed on each rebuild.
+- All previously posted articles are removed before a new edition is published,
+  and stories older than 24 hours are also dropped on each rebuild.
 
 ## Chhattisgarh RSS feeds used
 
+Only items published within the last 24 hours are taken; full text (no images)
+of the clubbed reports is read to write each summary.
+
 | No. | Source | Feed |
 | --- | --- | --- |
-| 1 | Dainik Bhaskar (Chhattisgarh) | https://www.bhaskar.com/rss-v1--category-1741.xml |
-| 2 | News18 Hindi (Chhattisgarh) | https://hindi.news18.com/commonfeeds/v1/hin/rss/chhattisgarh/chhattisgarh.xml |
-| 3 | Lalluram (Chhattisgarh) | https://lalluram.com/chhattisgarh-news/feed/ |
-| 4 | Live Hindustan (Chhattisgarh / Raipur) | https://api.livehindustan.com/feeds/rss/chhattisgarh/raipur/rssfeed.xml |
-| 5 | Haribhoomi (Hindi; CG items filtered from the full-text feed) | https://www.haribhoomi.com/feed/ |
-| 6 | NaiDunia — Jagran (Chhattisgarh / Raipur) | http://rss.jagran.com/naidunia/chhattisgarh/raipur.xml |
-| 7 | IBC24 (Chhattisgarh) | https://www.ibc24.in/chhattisgarh/feed/ |
+| 1 | Haribhoomi (Chhattisgarh) | https://www.haribhoomi.com/state-local/chhattishgarh/feed/ |
+| 2 | Dainik Bhaskar (Chhattisgarh) | https://www.bhaskar.com/rss-v1--category-1741.xml |
+| 3 | IBC24 (Chhattisgarh) | https://www.ibc24.in/state/chhattisgarh/feed |
+| 4 | Patrika (Chhattisgarh) | https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news |
+| 5 | NaiDunia — Jagran (Chhattisgarh) | https://rss.jagran.com/naidunia/chhattisgarh.xml |
+| 6 | Navbharat Times (Chhattisgarh) | https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml |
+| 7 | Bansal News (Chhattisgarh) | https://bansalnews.com/rss/categories/chhattisgarh |
+| 8 | Lalluram (Chhattisgarh) | https://lalluram.com/chhattisgarh-news/feed/ |
+| 9 | Vistaar News (Chhattisgarh) | https://vistaarnews.com/category/chhattisgarh/feed/ |
+| 10 | Navpradesh (Chhattisgarh) | https://navpradesh.com/chhattisgarh/ |
+| 11 | Amar Ujala (Chhattisgarh) | https://www.amarujala.com/rss/chhattisgarh.xml |
 
-Corroborating CG-specific feed also monitored: UNA MPCG
-(<https://una.news/rss/category/chhattisgarh>). Full articles from Dainik
-Bhaskar and Haribhoomi are pulled directly from their RSS-linked story pages.
+Note for the 2 January 2027 edition: the Patrika feed returned no items and
+Navpradesh returned HTTP 500 when fetched, so no articles could be taken from
+those two feeds that day.
 
 ## Build
 

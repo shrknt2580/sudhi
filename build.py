@@ -52,6 +52,12 @@ def parse_published(value):
     return datetime.strptime(first, "%d %B %Y, %H:%M UTC").replace(tzinfo=timezone.utc)
 
 
+def display_published(value):
+    """Publication date and time in IST, e.g. '2 January 2027, 11:29 IST'."""
+    ist = parse_published(value) + timedelta(hours=5, minutes=30)
+    return f"{ist.day} {ist.strftime('%B %Y')}, {ist.strftime('%H:%M')} IST"
+
+
 NOW = datetime.now(timezone.utc)
 OLD_CUTOFF = NOW - timedelta(hours=24)
 
@@ -61,10 +67,11 @@ with open(DATA, encoding="utf-8") as fh:
 # Drop anything published more than 24 hours ago.
 stories = [s for s in stories if parse_published(s["published"]) >= OLD_CUTOFF]
 
-# Rank the edition by coverage: the more Chhattisgarh feeds carry a story, the
-# higher it sits. Recency breaks ties. The ranking is internal and is never
-# rendered on the homepage or on any article page.
-stories.sort(key=lambda s: (len(s["sources"]), parse_published(s["published"])), reverse=True)
+# Order the edition chronologically, newest first. The timestamp shown for
+# each story is the earliest publication time among the feeds clubbed into it.
+stories.sort(
+    key=lambda s: (parse_published(s["published"]), s["slug"]), reverse=True
+)
 stories = stories[:50]
 with open(DATA, "w", encoding="utf-8") as fh:
     json.dump(stories, fh, ensure_ascii=False, indent=2)
@@ -93,22 +100,6 @@ def source_label(name):
     return label or str(name)
 
 
-def render_blocks(blocks):
-    out = []
-    for item in blocks:
-        kind, value = item[0], item[1]
-        if kind == "h":
-            out.append(f"<h2{lang_attr(value)}>{esc(value)}</h2>")
-        elif kind == "key":
-            for point in value:
-                out.append(f"<p{lang_attr(point)}>{esc(point)}</p>")
-        elif kind == "ul":
-            out.append("<ul>" + "".join(f"<li{lang_attr(x)}>{esc(x)}</li>" for x in value) + "</ul>")
-        else:
-            out.append(f"<p{lang_attr(value)}>{esc(value)}</p>")
-    return "\n".join(out)
-
-
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -121,7 +112,9 @@ HEAD = """<!DOCTYPE html>
 <body>
 """
 
-# Homepage: masthead and a serially numbered plain-text list of clickable headlines.
+# Homepage: masthead and a serially numbered list of Hindi headlines, newest
+# first, each headline hyperlinked to its article page and followed by the
+# original publication date and time (the earliest time in its club).
 html_parts = [HEAD.format(title="CG Sudhi", canonical=canonical(""), adsense=ADSENSE, css="style.css")]
 MASTHEAD = (
     '<header class="masthead">'
@@ -137,14 +130,18 @@ html_parts.append(MASTHEAD + "\n" + TAGLINE + '\n<main class="front-page">\n<ol 
 for story in stories:
     href = "articles/" + story["slug"] + ".html"
     html_parts.append(
-        f'<li><a href="{esc(href)}"{lang_attr(story["title"])}>{esc(story["title"])}</a></li>'
+        f'<li><a href="{esc(href)}"{lang_attr(story["title"])}>{esc(story["title"])}</a>'
+        f'<span class="headline-date" lang="en">'
+        f'Published {esc(display_published(story["published"]))}</span></li>'
     )
 html_parts.append("</ol>\n</main>\n</body>\n</html>\n")
 with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as fh:
     fh.write("\n".join(html_parts))
 
-# Article pages: one Hindi summary paragraph first, one English summary
-# paragraph next, then the full report. The footer lists only source links.
+# Article pages: headline header with publication date/time, then only a
+# single-paragraph Hindi summary followed by a single-paragraph English
+# summary. Prev/Next buttons follow the homepage order; the footer lists
+# only the hyperlinked source articles (all sources, when stories club).
 def pager(position, total):
     """Previous Article / Next Article buttons following the homepage order."""
     prev_href = stories[position - 1]["slug"] + ".html" if position > 0 else ""
@@ -168,7 +165,6 @@ for position, story in enumerate(stories):
         f'<li><a href="{esc(src["url"])}" rel="noopener noreferrer">{esc(source_label(src["name"]))}</a></li>'
         for src in story["sources"]
     )
-    body = render_blocks(story["body"])
     page = HEAD.format(
         title=esc(story["title"]) + " — CG Sudhi",
         canonical=canonical("articles/" + story["slug"] + ".html"),
@@ -178,7 +174,7 @@ for position, story in enumerate(stories):
     page += f"""{MASTHEAD}
 <main class="story">
 <h2{lang_attr(story["title"])}>{esc(story["title"])}</h2>
-<p class="dateline">Published {esc(story["published"])}</p>
+<p class="dateline" lang="en">Published {esc(display_published(story["published"]))}</p>
 <section class="summary" aria-label="Hindi summary">
 <h3 lang="hi" class="hi">हिंदी सारांश</h3>
 <p{lang_attr(story["hindi_summary"])}>{esc(story["hindi_summary"])}</p>
@@ -186,9 +182,6 @@ for position, story in enumerate(stories):
 <section class="summary" aria-label="English summary">
 <h3 lang="en">English Summary</h3>
 <p{lang_attr(story["english_summary"])}>{esc(story["english_summary"])}</p>
-</section>
-<section class="article-body">
-{body}
 </section>
 {pager(position, len(stories))}
 </main>
