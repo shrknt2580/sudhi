@@ -16,7 +16,7 @@ Previously fetched URLs: 70 (will be skipped)
 
 === Haribhoomi (full-text) ===
 https://www.haribhoomi.com/state-local/chhattishgarh/feed/
-  50 items, 13 within 24h (3 skipped as already fetched)
+  50 items, 14 within 24h (3 skipped as already fetched)
 
 === Dainik Bhaskar (scrape) ===
 https://www.bhaskar.com/rss-v1--category-1741.xml
@@ -52,14 +52,14 @@ https://vistaarnews.com/category/chhattisgarh/feed/
 
 === Navpradesh (full-text) ===
 https://navpradesh.com/chhattisgarh/
-  64 items, 64 within 24h (0 skipped as already fetched)
+  64 items, 57 within 24h (7 skipped as already fetched)
 
 === Amar Ujala (scrape) ===
 https://www.amarujala.com/rss/chhattisgarh.xml
   40 items, 10 within 24h (10 skipped as already fetched)
-Merged same exact news: 173 -> 145
+Merged same exact news: 167 -> 147
 
-Total within 24h: 145 (no cap applied, 37 skipped as previously fetched)
+Total within 24h: 147 (no cap applied, 44 skipped as previously fetched)
 Feeds that could not be reached: 1
   - Dainik Bhaskar: HTTP Error 403: Forbidden
 Wrote /home/runner/work/_temp/latest-fetch.json
