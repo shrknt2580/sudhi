@@ -11,11 +11,18 @@ articles are never deleted), and renders:
 Every page carries the AdSense snippets in <head>, the centered
 "CG Sudhi" / "Chhattisgarh News Decluttered" header, the warm paper
 background, and Times New Roman (English) / Nirmala (Hindi) typography.
+
+Rules:
+  * Articles already fetched (same source URL) are skipped.
+  * Articles about the same exact news (same normalized headline) are
+    merged: summaries combined, headline/date of the newer article kept.
+  * Previous button jumps to the newer article, Next to the older one.
 """
 
 import html
 import json
 import os
+import re
 from datetime import datetime
 
 from seed_articles import ARTICLES
@@ -84,17 +91,102 @@ def load_store():
     return store
 
 
+def normalize_headline(headline):
+    """Normalize headline for same-exact-news detection."""
+    text = re.sub(r"\s+", " ", (headline or "").strip().lower())
+    return text.strip(" .!?।:;\"'()[]")
+
+
+def _merge_summary(a, b):
+    """Merge two summaries into one single paragraph."""
+    a = (a or "").strip()
+    b = (b or "").strip()
+    if not a:
+        return b
+    if not b or b in a or a in b:
+        return a if len(a) >= len(b) else b
+    return f"{a} {b}"
+
+
+def merge_two_records(base, extra):
+    """Merge two records about the same exact news.
+
+    Keeps the headline/date of the newer article, merges both summaries
+    into a single paragraph, and combines source links.
+    """
+    newer = base if base["published_at"] >= extra["published_at"] else extra
+    older = extra if newer is base else base
+    merged = dict(newer)
+    merged["headline_hi"] = newer["headline_hi"]
+    merged["published_at"] = newer["published_at"]
+    merged["summary_hi"] = _merge_summary(newer["summary_hi"], older["summary_hi"])
+    merged["summary_en"] = _merge_summary(newer["summary_en"], older["summary_en"])
+    seen = {s["url"] for s in newer["sources"]}
+    sources = list(newer["sources"])
+    for s in older["sources"]:
+        if s["url"] not in seen:
+            sources.append(s)
+            seen.add(s["url"])
+    merged["sources"] = sources
+    return merged
+
+
+def merge_same_news(records):
+    """Group records by normalized headline and merge duplicates."""
+    groups = {}
+    order = []
+    for rec in records:
+        key = normalize_headline(rec["headline_hi"])
+        if key not in groups:
+            groups[key] = rec
+            order.append(key)
+        else:
+            groups[key] = merge_two_records(groups[key], rec)
+    return [groups[k] for k in order]
+
+
 def merge_store(store):
-    """Append-only merge: add new ids, keep existing records untouched."""
+    """Append-only merge with skip-previously-fetched and same-news merge.
+
+    * Skip incoming records whose source URL was already fetched.
+    * Merge incoming records that share the same exact headline as an
+      existing record (newer headline/date wins, summaries merged).
+    * Never delete previously published articles.
+    """
+    existing_urls = {s["url"] for rec in store.values() for s in rec.get("sources", [])}
+    by_headline = {normalize_headline(rec["headline_hi"]): rec["id"] for rec in store.values()}
+
     added = 0
-    for rec in ARTICLES:
-        if rec["id"] not in store:
-            store[rec["id"]] = rec
-            added += 1
+    merged_count = 0
+    skipped = 0
+    for rec in merge_same_news(ARTICLES):
+        urls = [s["url"] for s in rec.get("sources", [])]
+        if rec["id"] in store:
+            skipped += 1
+            continue
+        if urls and all(u in existing_urls for u in urls):
+            skipped += 1  # already fetched previously
+            continue
+        key = normalize_headline(rec["headline_hi"])
+        if key in by_headline:
+            existing_id = by_headline[key]
+            store[existing_id] = merge_two_records(store[existing_id], rec)
+            for u in urls:
+                existing_urls.add(u)
+            merged_count += 1
+            continue
+        store[rec["id"]] = rec
+        by_headline[key] = rec["id"]
+        for u in urls:
+            existing_urls.add(u)
+        added += 1
+
     os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
     with open(DATA_FILE, "w", encoding="utf-8") as fh:
         for rec in sorted(store.values(), key=lambda r: r["published_at"], reverse=True):
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    if merged_count or skipped:
+        print(f"merge: +{added} new, {merged_count} merged (same news), {skipped} skipped (already fetched)")
     return added
 
 
@@ -147,13 +239,14 @@ def homepage(items):
 
 
 def article_page(rec, newer, older):
+    # Previous -> newer article, Next -> older article.
     prev_btn = (
-        f'<a href="{older["id"]}.html">← Previous article<br><span class="hi" lang="hi">{esc(older["headline_hi"][:80])}…</span></a>'
-        if older else '<span class="disabled">← Previous article</span>'
+        f'<a href="{newer["id"]}.html">← Previous article<br><span class="hi" lang="hi">{esc(newer["headline_hi"][:80])}…</span></a>'
+        if newer else '<span class="disabled">← Previous article</span>'
     )
     next_btn = (
-        f'<a class="next" href="{newer["id"]}.html">Next article →<br><span class="hi" lang="hi">{esc(newer["headline_hi"][:80])}…</span></a>'
-        if newer else '<span class="disabled next">Next article →</span>'
+        f'<a class="next" href="{older["id"]}.html">Next article →<br><span class="hi" lang="hi">{esc(older["headline_hi"][:80])}…</span></a>'
+        if older else '<span class="disabled next">Next article →</span>'
     )
     sources = "\n".join(
         f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s["name"])}</a></li>'
