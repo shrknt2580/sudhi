@@ -9,7 +9,7 @@ articles are never deleted), and renders:
   * articles/<id>.html             -- one page per article
 
 Every page carries the AdSense snippets in <head>, the centered
-"CG Sudhi" / "Chharttisgarh News Decluttered" header, the warm paper
+"CG Sudhi" / "Chhattisgarh News Decluttered" header, the warm paper
 background, and Times New Roman (English) / Nirmala (Hindi) typography.
 """
 
@@ -107,7 +107,7 @@ def esc(text):
     return html.escape(text, quote=True)
 
 
-def page(title, body):
+def page(title, body, home_href="index.html"):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -120,8 +120,8 @@ def page(title, body):
 <body>
 <div class="wrap">
 <header class="site-header">
-<h1 class="title en"><a href="index.html">CG Sudhi</a></h1>
-<p class="subtitle en">Chharttisgarh News Decluttered</p>
+<h1 class="title en"><a href="{home_href}">CG Sudhi</a></h1>
+<p class="subtitle en">Chhattisgarh News Decluttered</p>
 </header>
 {body}
 </div>
@@ -177,7 +177,7 @@ Source{"" if len(rec["sources"]) == 1 else "s"}:
 {sources}
 </ul>
 </footer>"""
-    return page(f"{rec['headline_hi']} | CG Sudhi", body)
+    return page(f"{rec['headline_hi']} | CG Sudhi", body, home_href="../index.html")
 
 
 def main():
