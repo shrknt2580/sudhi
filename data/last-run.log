@@ -1,26 +1,31 @@
-  image ok  a087  Nai Dunia  ->  images/589f88376acf2d4f.jpg
-  image ok  a088  IBC24  ->  images/d1ac6c9dc0789f78.jpg
-  image ok  a090  Haribhoomi  ->  images/b53b48ba45e1cbdd.webp
-  image ok  a091  Haribhoomi  ->  images/c0be13f560fcb62d.webp
-  image ok  a092  Haribhoomi  ->  images/423afc3972a90b59.webp
-  image ok  a093  Haribhoomi  ->  images/ca473de80a085202.webp
-  image ok  a089  Haribhoomi  ->  images/4f3ee7bef9855190.webp
-  image ok  a094  Vistaar News  ->  images/1cb2eb626c54a9f7.webp
-  image ok  a099  Bansal News  ->  images/248be178cfe7d3a4.png
-  image ok  a100  Bansal News  ->  images/381382a625842ac8.png
-  image ok  a095  Nai Dunia  ->  images/edb74dc6862739a4.jpg
-  image ok  a096  Amar Ujala  ->  images/2a7ffb40839aee9c.jpeg
-  image ok  a097  Amar Ujala  ->  images/247f26783d0bd240.jpeg
-  image ok  a098  Bansal News  ->  images/fa9306935cf12fbd.png
-  image ok  a101  Bansal News  ->  images/f07a051d6a624102.png
-  image ok  a102  Nai Dunia  ->  images/dabb699f452100c5.jpg
-  image ok  a103  IBC24  ->  images/65652cb6e2fa0e43.jpg
-  image ok  a104  Nai Dunia  ->  images/cde0e91a526648c8.jpg
-  image ok  a105  Nai Dunia  ->  images/17dac84c6c72abda.jpg
-  image ok  a106  Amar Ujala  ->  images/20a0e9529896f610.jpeg
+  image ok  a114  Amar Ujala  ->  images/c31c9031af4585ad.jpg
+  image ok  a115  Amar Ujala  ->  images/fdc9e3bc4ab44371.jpeg
+  image ok  a116  Amar Ujala  ->  images/6213915bbbdd99cb.jpeg
+  image ok  a117  Amar Ujala  ->  images/56c3e06c5a1d5e1f.jpeg
+  image ok  a118  Bansal News  ->  images/349463f8e8531f48.jpg
+  image ok  a119  Nai Dunia  ->  images/084abf4aae537cc3.jpg
+  image ok  a120  IBC24  ->  images/454c4217189f8287.jpg
+  image ok  a121  Nai Dunia  ->  images/f375205592f69a5b.jpg
+  image ok  a122  Nai Dunia  ->  images/48b49ee63b7776d2.jpg
+  image ok  a123  Nai Dunia  ->  images/3a4def65a9e82129.jpg
+  image ok  a124  Nai Dunia  ->  images/c954167f710d888f.jpg
+  image ok  a125  Nai Dunia  ->  images/5743050295151ab0.jpg
+  image ok  a126  Nai Dunia  ->  images/17f70caa8f753f61.jpg
+  image ok  a127  Nai Dunia  ->  images/14caa2ae6e81ca3e.jpg
+  image ok  a128  Nai Dunia  ->  images/8fc44b989fe21673.jpg
+  image ok  a129  Nai Dunia  ->  images/cee7ded499674713.jpg
+  image ok  a130  Bansal News  ->  images/0fe80d1519521be4.jpg
+  image ok  a131  Nai Dunia  ->  images/85f74fcb376cd4f1.jpg
+  image ok  a107  Nai Dunia  ->  images/259be9e26d75a4e7.jpg
+  image ok  a108  Nai Dunia  ->  images/9f63b9863cdf974c.jpg
+  image ok  a109  IBC24  ->  images/347bf904dfbbe71d.jpg
+  image ok  a110  Nai Dunia  ->  images/a09fbfc7dac15c06.jpg
+  image ok  a111  Nai Dunia  ->  images/24b13d06abd74921.jpg
+  image ok  a112  Nai Dunia  ->  images/188823c15eefe39d.jpg
+  image ok  a113  Nai Dunia  ->  images/ca18b5e244f65bbf.jpg
 
-backfill: 20 images attached, 0 without an image, 99 records
-Previously fetched URLs: 128 (will be skipped)
+backfill: 25 images attached, 0 without an image, 124 records
+Previously fetched URLs: 153 (will be skipped)
 
 === Haribhoomi (full-text) ===
 https://www.haribhoomi.com/state-local/chhattishgarh/feed/
@@ -32,7 +37,7 @@ https://www.bhaskar.com/rss-v1--category-1741.xml
 
 === IBC24 (full-text) ===
 https://www.ibc24.in/state/chhattisgarh/feed
-  60 items, 4 within 24h (9 skipped as already fetched)
+  60 items, 2 within 24h (11 skipped as already fetched)
 
 === Patrika (scrape) ===
 https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
@@ -42,7 +47,7 @@ https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
 
 === Nai Dunia (scrape) ===
 https://rss.jagran.com/naidunia/chhattisgarh.xml
-  50 items, 22 within 24h (26 skipped as already fetched)
+  50 items, 5 within 24h (43 skipped as already fetched)
 
 === Navbharat Times (scrape) ===
 https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml
@@ -50,7 +55,7 @@ https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml
 
 === Bansal News (full-text) ===
 https://bansalnews.com/rss/categories/chhattisgarh
-  20 items, 7 within 24h (13 skipped as already fetched)
+  20 items, 5 within 24h (15 skipped as already fetched)
 
 === Lalluram (scrape) ===
 https://lalluram.com/chhattisgarh-news/feed/
@@ -66,14 +71,14 @@ https://navpradesh.com/chhattisgarh/
 
 === Amar Ujala (scrape) ===
 https://www.amarujala.com/rss/chhattisgarh.xml
-  40 items, 8 within 24h (12 skipped as already fetched)
-Merged same exact news: 108 -> 80
+  40 items, 4 within 24h (16 skipped as already fetched)
+Merged same exact news: 83 -> 55
 
-Total within 24h: 80 (no cap applied, 104 skipped as previously fetched)
+Total within 24h: 55 (no cap applied, 129 skipped as previously fetched)
 Feeds that could not be reached: 1
   - Dainik Bhaskar: HTTP Error 403: Forbidden
 Wrote /home/runner/work/_temp/latest-fetch.json
 
-backfill: 0 images attached, 0 without an image, 99 records
-merge: +0 new, 0 merged (same news), 99 skipped (already fetched)
-store: 99 articles (+0 new), all on the homepage
+backfill: 0 images attached, 0 without an image, 124 records
+merge: +0 new, 0 merged (same news), 124 skipped (already fetched)
+store: 124 articles (+0 new), all on the homepage
