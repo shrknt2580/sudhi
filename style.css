@@ -166,6 +166,17 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
+/* Original publication date and time under each homepage headline (English,
+   so Times New Roman; Hindi headlines themselves use Nirmala via lang="hi"). */
+.headline-date {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: "Times New Roman", Times, serif;
+  font-size: clamp(0.82rem, 0.78rem + 0.2vw, 0.94rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
 .story > h2 {
   font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.9rem);
   line-height: 1.3;
