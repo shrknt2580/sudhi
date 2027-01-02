@@ -1,7 +1,3 @@
-og:image: NONE
-twitter:image: NONE
-ld+json: NONE
-first img: NONE
   SCRAPE IMAGE ERROR https://www.bhaskar.com/local/chhattisgarh/bemetara/news/bemetara-saja-police-seize-illegal-liquor-bike-arrest-accused-140173259.html: HTTP Error 403: Forbidden
   no image  a003  Dainik Bhaskar
   SCRAPE IMAGE ERROR https://www.bhaskar.com/local/chhattisgarh/ambikapur/news/surguja-weather-update-temperature-drop-mainpat-cold-wave-chhattisgarh-140172554.html: HTTP Error 403: Forbidden
@@ -16,52 +12,10 @@ first img: NONE
   no image  a039  Dainik Bhaskar
 
 backfill: 0 images attached, 6 without an image, 50 records
-Previously fetched URLs: 70 (will be skipped)
-
-=== Haribhoomi (full-text) ===
-https://www.haribhoomi.com/state-local/chhattishgarh/feed/
-  50 items, 14 within 24h (3 skipped as already fetched)
-
-=== Dainik Bhaskar (scrape) ===
-https://www.bhaskar.com/rss-v1--category-1741.xml
-  60 items, 47 within 24h (13 skipped as already fetched)
-
-=== IBC24 (full-text) ===
-https://www.ibc24.in/state/chhattisgarh/feed
-  60 items, 10 within 24h (2 skipped as already fetched)
-
-=== Patrika (scrape) ===
-https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
-  0 items, 0 within 24h (0 skipped as already fetched)
-
-=== Nai Dunia (scrape) ===
-https://rss.jagran.com/naidunia/chhattisgarh.xml
-  50 items, 39 within 24h (10 skipped as already fetched)
-
-=== Navbharat Times (scrape) ===
-https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml
-  50 items, 2 within 24h (7 skipped as already fetched)
-
-=== Bansal News (full-text) ===
-https://bansalnews.com/rss/categories/chhattisgarh
-  20 items, 18 within 24h (2 skipped as already fetched)
-
-=== Lalluram (scrape) ===
-https://lalluram.com/chhattisgarh-news/feed/
-  10 items, 10 within 24h (0 skipped as already fetched)
-
-=== Vistaar News (full-text) ===
-https://vistaarnews.com/category/chhattisgarh/feed/
-  10 items, 8 within 24h (2 skipped as already fetched)
-
-=== Navpradesh (full-text) ===
-https://navpradesh.com/chhattisgarh/
-  64 items, 64 within 24h (0 skipped as already fetched)
-
-=== Amar Ujala (scrape) ===
-https://www.amarujala.com/rss/chhattisgarh.xml
-  40 items, 10 within 24h (10 skipped as already fetched)
-Merged same exact news: 222 -> 194
-
-Total within 24h: 194 (no cap applied, 49 skipped as previously fetched)
-Wrote /home/runner/work/_temp/latest-fetch.json
+Traceback (most recent call last):
+  File "/home/runner/work/sudhi/sudhi/fetch_feeds.py", line 661, in <module>
+    main()
+  File "/home/runner/work/sudhi/sudhi/fetch_feeds.py", line 575, in main
+    cutoff = datetime.now(IST) - timedelta(hours=24)
+                          ^^^
+NameError: name 'IST' is not defined
