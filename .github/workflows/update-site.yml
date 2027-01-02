@@ -41,6 +41,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Start the run log
+        run: |
+          mkdir -p data
+          : > data/last-run.log
+
       - name: Diagnose a single article URL
         if: ${{ inputs.debug_url != '' }}
         continue-on-error: true
@@ -79,8 +84,6 @@ jobs:
 
       - name: Attach one image per article and fetch the last 24 hours of feeds
         run: |
-          mkdir -p data
-          : > data/last-run.log
           python3 fetch_feeds.py --backfill-images \
             --json "$RUNNER_TEMP/latest-fetch.json" 2>&1 | tee -a data/last-run.log "$RUNNER_TEMP/fetch.log"
 
