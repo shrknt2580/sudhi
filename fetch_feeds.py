@@ -61,6 +61,12 @@ FEEDS = [
     ("Amar Ujala", "https://www.amarujala.com/rss/chhattisgarh.xml", "scrape"),
 ]
 
+# Feeds that hand back an empty channel are webscraped from their listing
+# page instead, as the spec requires.
+FALLBACK_LISTINGS = {
+    "Patrika": "https://www.patrika.com/chhattisgarh-news",
+}
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -154,7 +160,13 @@ def merge_same_news(items):
 # --------------------------------------------------------------------------
 # http
 # --------------------------------------------------------------------------
-BROWSER_HEADERS = {
+BROWSER_# Feeds that hand back an empty channel are webscraped from their listing
+# page instead, as the spec requires.
+FALLBACK_LISTINGS = {
+    "Patrika": "https://www.patrika.com/chhattisgarh-news",
+}
+
+HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "hi-IN,hi;q=0.9,en;q=0.8",
     "Upgrade-Insecure-Requests": "1",
@@ -432,6 +444,15 @@ def scrape_article(url, portal=""):
     return "\n".join(parser.paras)
 
 
+def channel_link(raw):
+    """The <channel><link> of a feed — used when the feed has no items."""
+    head = raw.split("<item")[0]
+    m = re.search(r"<link>\s*(https?://[^<\s]+)\s*</link>", head)
+    if not m:
+        m = re.search(r'<link[^>]+href="([^"]+)"', head)
+    return m.group(1).strip() if m else ""
+
+
 def parse_json_feed(raw):
     """Parse a JSON feed / CMS endpoint into items (title, link, date)."""
     try:
@@ -586,6 +607,19 @@ def main():
                 items = []
             if not items:
                 items = parse_json_feed(raw) or parse_listing_page(raw, url)
+
+        if not items:
+            # Feed reachable but empty (e.g. Patrika's CMS google-feed):
+            # webscrape the corresponding listing page instead.
+            listing = channel_link(raw) or FALLBACK_LISTINGS.get(name, "")
+            if listing and listing != url:
+                print(f"  feed carried no items -> webscraping the listing page {listing}")
+                try:
+                    items = parse_listing_page(fetch(listing, referer=url), listing)
+                    print(f"  listing page yielded {len(items)} links")
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  LISTING ERROR: {exc}")
+                    items = []
 
         kept = []
         skipped = 0
