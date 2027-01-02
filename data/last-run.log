@@ -32,7 +32,7 @@ https://cms.patrika.com/googlefeed/blog/location/chhattisgarh-news
 
 === Nai Dunia (scrape) ===
 https://rss.jagran.com/naidunia/chhattisgarh.xml
-  50 items, 39 within 24h (10 skipped as already fetched)
+  50 items, 38 within 24h (10 skipped as already fetched)
 
 === Navbharat Times (scrape) ===
 https://navbharattimes.indiatimes.com/langapi/sitemap/gstandrssfeed/21236696.xml
@@ -52,14 +52,14 @@ https://vistaarnews.com/category/chhattisgarh/feed/
 
 === Navpradesh (full-text) ===
 https://navpradesh.com/chhattisgarh/
-  64 items, 57 within 24h (7 skipped as already fetched)
+  64 items, 64 within 24h (0 skipped as already fetched)
 
 === Amar Ujala (scrape) ===
 https://www.amarujala.com/rss/chhattisgarh.xml
   40 items, 10 within 24h (10 skipped as already fetched)
-Merged same exact news: 167 -> 147
+Merged same exact news: 173 -> 145
 
-Total within 24h: 147 (no cap applied, 44 skipped as previously fetched)
+Total within 24h: 145 (no cap applied, 37 skipped as previously fetched)
 Feeds that could not be reached: 1
   - Dainik Bhaskar: HTTP Error 403: Forbidden
 Wrote /home/runner/work/_temp/latest-fetch.json
