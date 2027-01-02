@@ -72,7 +72,6 @@ stories = [s for s in stories if parse_published(s["published"]) >= OLD_CUTOFF]
 stories.sort(
     key=lambda s: (parse_published(s["published"]), s["slug"]), reverse=True
 )
-stories = stories[:50]
 with open(DATA, "w", encoding="utf-8") as fh:
     json.dump(stories, fh, ensure_ascii=False, indent=2)
 

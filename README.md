@@ -52,9 +52,10 @@ of the clubbed reports is read to write each summary.
 | 10 | Navpradesh (Chhattisgarh) | https://navpradesh.com/chhattisgarh/ |
 | 11 | Amar Ujala (Chhattisgarh) | https://www.amarujala.com/rss/chhattisgarh.xml |
 
-Note for the 2 January 2027 edition: the Patrika feed returned no items and
-Navpradesh returned HTTP 500 when fetched, so no articles could be taken from
-those two feeds that day.
+Note for the 2 January 2027 edition: the Patrika RSS feed returned no items,
+so its Chhattisgarh news page and the individual articles were scraped for
+full text; Navpradesh's `/chhattisgarh/` page returned HTTP 500, so its main
+`/feed/` was used instead.
 
 ## Build
 
