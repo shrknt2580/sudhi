@@ -160,13 +160,23 @@ def merge_same_news(items):
 # --------------------------------------------------------------------------
 # http
 # --------------------------------------------------------------------------
-BROWSER_# Feeds that hand back an empty channel are webscraped from their listing
+# Feeds that hand back an empty channel are webscraped from their listing
 # page instead, as the spec requires.
 FALLBACK_LISTINGS = {
     "Patrika": "https://www.patrika.com/chhattisgarh-news",
 }
 
 HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/122.0 Safari/537.36"
+    ),
+    "Accept-Language": "hi-IN,hi;q=0.9,en;q=0.8",
+}
+
+IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n", b"GIF87a", b"GIF89a")
+
+BROWSER_HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "hi-IN,hi;q=0.9,en;q=0.8",
     "Upgrade-Insecure-Requests": "1",
