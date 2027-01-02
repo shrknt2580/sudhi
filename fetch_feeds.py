@@ -10,6 +10,9 @@ is written into seed_articles.py.
 Rules implemented:
   * No capping on the number of articles.
   * Articles older than 24 hours are skipped.
+  * Articles already fetched previously (same source URL) are skipped.
+  * Articles about the same exact news (same normalized headline) are
+    merged: headline/date of the newer article kept, texts merged.
   * Full text only, no images (HTML stripped).
   * Supports RSS 2.0, Atom, and HTML listing pages (Navpradesh).
 
@@ -47,6 +50,67 @@ FEEDS = [
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; CG Sudhi/1.0)"}
 IST = timezone(timedelta(hours=5, minutes=30))
 MIN_TEXT_LEN = 200  # shorter than this -> needs webscrape
+STORE_FILE = "data/articles.jsonl"
+
+
+def load_previously_fetched():
+    """Load source URLs already fetched (to skip duplicates)."""
+    seen = set()
+    try:
+        with open(STORE_FILE, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                for s in rec.get("sources", []):
+                    if s.get("url"):
+                        seen.add(s["url"])
+    except FileNotFoundError:
+        pass
+    return seen
+
+
+def normalize_headline(headline):
+    """Normalize headline for same-exact-news detection."""
+    text = re.sub(r"\s+", " ", (headline or "").strip().lower())
+    return text.strip(" .!?।:;\"'()[]")
+
+
+def merge_same_news(items):
+    """Merge fetched items about the same exact news.
+
+    Keeps the headline/date of the newer item, merges texts, and
+    combines source links.
+    """
+    groups = {}
+    order = []
+    for it in items:
+        key = normalize_headline(it.get("title", ""))
+        if key not in groups:
+            groups[key] = it
+            order.append(key)
+        else:
+            base = groups[key]
+            newer = base if (base.get("published_at") or "") >= (it.get("published_at") or "") else it
+            older = it if newer is base else base
+            merged = dict(newer)
+            merged["title"] = newer["title"]
+            merged["published_at"] = newer.get("published_at")
+            merged["pubDate"] = newer.get("pubDate")
+            desc_a = (newer.get("description") or "").strip()
+            desc_b = (older.get("description") or "").strip()
+            if desc_b and desc_b not in desc_a and desc_a not in desc_b:
+                merged["description"] = f"{desc_a} {desc_b}".strip()
+            else:
+                merged["description"] = desc_a if len(desc_a) >= len(desc_b) else desc_b
+            merged["sources"] = [newer.get("link"), older.get("link")]
+            merged["source"] = newer.get("source")
+            groups[key] = merged
+    return [groups[k] for k in order]
 
 
 def fetch(url):
@@ -180,7 +244,10 @@ def main():
         json_out = sys.argv[sys.argv.index("--json") + 1]
 
     cutoff = datetime.now(IST) - timedelta(hours=24)
+    previously_fetched = load_previously_fetched()
+    print(f"Previously fetched URLs: {len(previously_fetched)} (will be skipped)")
     all_records = []
+    total_skipped = 0
 
     for name, url, mode in FEEDS:
         print(f"\n=== {name} ({mode}) ===\n{url}")
@@ -200,10 +267,14 @@ def main():
                 items = parse_listing_page(raw, url)
 
         kept = []
+        skipped = 0
         for it in items:
             dt = parse_date(it["pubDate"])
             if dt is not None and dt < cutoff:
                 continue  # older than 24 hours
+            if it["link"] in previously_fetched:
+                skipped += 1  # already fetched previously
+                continue
             it["published_at"] = dt.isoformat() if dt else None
             it["source"] = name
             it["needs_scrape"] = len(it["description"]) < MIN_TEXT_LEN or mode == "scrape"
@@ -211,7 +282,8 @@ def main():
                 it["full_text"] = scrape_article(it["link"])
             kept.append(it)
 
-        print(f"  {len(items)} items, {len(kept)} within 24h")
+        total_skipped += skipped
+        print(f"  {len(items)} items, {len(kept)} within 24h ({skipped} skipped as already fetched)")
         all_records.extend(kept)
         if dump:
             for it in kept[:5]:
@@ -219,8 +291,12 @@ def main():
                 if it.get("needs_scrape"):
                     print("    [NEEDS_SCRAPE: short description, fetch full text from article page]")
 
+    before_merge = len(all_records)
+    all_records = merge_same_news(all_records)
+    if len(all_records) != before_merge:
+        print(f"Merged same exact news: {before_merge} -> {len(all_records)}")
     all_records.sort(key=lambda r: r.get("published_at") or "", reverse=True)
-    print(f"\nTotal within 24h: {len(all_records)} (no cap applied)")
+    print(f"\nTotal within 24h: {len(all_records)} (no cap applied, {total_skipped} skipped as previously fetched)")
     if json_out:
         with open(json_out, "w", encoding="utf-8") as fh:
             json.dump(all_records, fh, ensure_ascii=False, indent=2)
