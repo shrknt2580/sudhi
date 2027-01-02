@@ -60,7 +60,15 @@ FEEDS = [
     ("Amar Ujala", "https://www.amarujala.com/rss/chhattisgarh.xml", "scrape"),
 ]
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; CG Sudhi/1.0)"}
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/122.0 Safari/537.36"
+    ),
+    "Accept-Language": "hi-IN,hi;q=0.9,en;q=0.8",
+}
+
+IMAGE_MAGIC = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n", b"GIF87a", b"GIF89a")
 IST = timezone(timedelta(hours=5, minutes=30))
 MIN_TEXT_LEN = 200  # shorter than this -> needs webscrape
 STORE_FILE = "data/articles.jsonl"
@@ -70,8 +78,11 @@ POLITE_DELAY = 0.8  # seconds between article-page requests
 
 # Images that are chrome, not news photography.
 IMG_SKIP = re.compile(
-    r"(logo|icon|sprite|favicon|avatar|placeholder|blank|pixel|1x1|spacer"
-    r"|share|whatsapp|facebook|twitter|telegram|ads?[-_/]|advert|banner[-_/]|default[-_/])",
+    r"(?:^|[/_.-])("
+    r"logo|logos|icon|icons|sprite|favicon|avatar|placeholder|blank|pixel|1x1|spacer"
+    r"|share|shared|whatsapp|facebook|twitter|telegram|instagram|youtube"
+    r"|ad|ads|advert|advertisement|banner|default|thumbnail-default"
+    r")(?:[/_.-]|$)",
     re.I,
 )
 
@@ -191,7 +202,9 @@ def _clean_image_url(url, base_url):
     """Resolve, validate and de-cruft an image URL. '' when unusable."""
     if not url:
         return ""
-    url = html_lib.unescape(url.strip().strip("'\""))
+    url = url.strip().strip("'\"")
+    url = url.replace("\\/", "/").replace("\\u0026", "&")
+    url = html_lib.unescape(url)
     if url.startswith("//"):
         url = "https:" + url
     elif url.startswith("/"):
@@ -244,8 +257,16 @@ def image_from_html(page_html, base_url):
             url = _clean_image_url(m.group(1), base_url)
             if url:
                 return url
-    # 3. First decent in-content <img>.
-    for m in re.finditer(r'<img[^>]+(?:data-src|data-original|src)=["\']([^"\']+)["\']', page_html, re.I):
+    # 3. <source srcset> / <img srcset> inside picture or lazy-loading blocks.
+    for m in re.finditer(r'(?:srcset|data-srcset)=["\']([^"\']+)["\']', page_html, re.I):
+        for candidate in m.group(1).split(","):
+            cand = candidate.strip().split(" ")[0]
+            url = _clean_image_url(cand, base_url)
+            if url:
+                return url
+    # 4. Any <img> on the page, in document order.
+    for m in re.finditer(r'<img[^>]+(?:data-src|data-original|data-lazy-src|src)=["\']([^"\']+)["\']',
+                         page_html, re.I):
         url = _clean_image_url(m.group(1), base_url)
         if url:
             return url
@@ -270,11 +291,12 @@ def download_image(url, referer=""):
     try:
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=30) as resp:
-            ctype = resp.headers.get("Content-Type", "")
-            if "image" not in ctype.lower():
-                return ""
+            ctype = resp.headers.get("Content-Type", "").lower()
             data = resp.read(MAX_IMAGE_BYTES + 1)
             if not data or len(data) > MAX_IMAGE_BYTES:
+                return ""
+            looks_image = data.startswith(IMAGE_MAGIC) or data[:4] == b"RIFF"
+            if "image" not in ctype and not looks_image:
                 return ""
     except Exception as exc:  # noqa: BLE001
         print(f"  IMAGE ERROR {url}: {exc}")
@@ -419,7 +441,21 @@ def backfill_images(limit=None):
     filled = 0
     missing = 0
     for rec in records:
-        if rec.get("image") and os.path.exists(rec["image"]):
+        current = rec.get("image") or ""
+        if current.startswith("http"):
+            # previously only hotlinked: repair the URL, then bring it in-house
+            cleaned = _clean_image_url(current, rec.get("image_credit_url") or "")
+            if cleaned and cleaned != current:
+                rec["image"] = cleaned
+                current = cleaned
+                print(f"  image url repaired  {rec['id']} -> {cleaned}")
+            local = download_image(current, referer=rec.get("image_credit_url") or "")
+            if local:
+                rec["image"] = local
+                filled += 1
+                print(f"  image ok  {rec['id']}  (downloaded from hotlink) -> {local}")
+            continue
+        if current and os.path.exists(current):
             continue
         if limit is not None and filled >= limit:
             break

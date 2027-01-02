@@ -345,9 +345,10 @@ def article_page(rec, newer, older):
         for s in rec["sources"]
     )
     img, _credit, credit_url = image_of(rec)
+    hero_src = img if img.startswith("http") else f"../{img}"
     hero = (
         f'<figure class="hero">'
-        f'<img src="../{esc(img)}" alt="{esc(rec["headline_hi"])}" referrerpolicy="no-referrer">'
+        f'<img src="{esc(hero_src)}" alt="{esc(rec["headline_hi"])}" referrerpolicy="no-referrer">'
         f'<figcaption class="en">Image: '
         + (f'<a href="{esc(credit_url)}" rel="noopener">{esc(rec.get("image_credit") or "Source")}</a>'
            if credit_url else esc(rec.get("image_credit") or _credit))
